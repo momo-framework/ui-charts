@@ -1,27 +1,50 @@
-# @anidzen/momo-charts
+<div align="center">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <h1>
+    @momo-framework/charts
+  </h1>
+</div>
 
-Графики [Momo UI](https://github.com/momo-framework/ui) на [ECharts](https://echarts.apache.org). Цвета, шрифты и поверхности берутся из токенов kit; смена пресета, основного цвета и тёмной схемы применяется без перезагрузки. Язык тот же, что у kit, а ECharts грузится только когда монтируется первый график.
+<div align="center">
+
+  <a href="https://github.com/momo-framework/ui-charts/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-charts/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
+  <img src="https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3.5"/>
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
+
+</div>
+
+<div align="center">
+  <b>Графики [Momo UI](https://github.com/momo-framework/ui) на [ECharts](https://echarts.apache.org). Цвета, шрифты и поверхности берутся из токенов kit; смена пресета, основного цвета и тёмной схемы применяется без перезагрузки. Язык тот же, что у kit, а ECharts грузится только когда монтируется первый график.</b>
+</div>
+
+<div align="center">
+  <a href="README.md">🇬🇧 English</a> · 🇷🇺 Русский · <a href="README.hy.md">🇦🇲 Հայերեն</a>
+</div>
+
+---
 
 ## Установка
 
 ```bash
-pnpm add @anidzen/momo-charts
+pnpm add @momo-framework/charts
 ```
 
-Нужны `@anidzen/momo-ui` 0.15 или новее и Vue 3.5.
+Нужны `@momo-framework/ui` 0.15 или новее и Vue 3.5.
 
 ```ts
-import MomoCharts from '@anidzen/momo-charts'
-import '@anidzen/momo-charts/styles.css'
+import MomoCharts from '@momo-framework/charts'
+import '@momo-framework/charts/styles.css'
 
 app.use(MomoCharts)
 ```
 
-В Nuxt добавьте модуль пакета рядом с `@anidzen/momo-nuxt`: он регистрирует графики с префиксом кита, стили и `useChart`:
+В Nuxt добавьте модуль пакета рядом с `@momo-framework/nuxt`: он регистрирует графики с префиксом кита, стили и `useChart`:
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@anidzen/momo-nuxt', '@anidzen/momo-charts/nuxt'],
+  modules: ['@momo-framework/nuxt', '@momo-framework/charts/nuxt'],
 })
 ```
 
@@ -34,3 +57,10 @@ export default defineNuxtConfig({
 ## Для ИИ-агентов
 
 `pnpm exec momo-charts-skills` кладёт скилл в `.claude/skills/momo-charts`.
+
+---
+
+<div align="center">
+  <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+</div>

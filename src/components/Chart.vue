@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { EmptyState, Icon, Skeleton, usePart, VisuallyHidden } from '@anidzen/momo-ui'
-import type { PassThrough } from '@anidzen/momo-ui'
+import { EmptyState, Icon, Skeleton, usePart, VisuallyHidden } from '@momo-framework/ui'
+import type { PassThrough } from '@momo-framework/ui'
 import { computed, ref, useId } from 'vue'
 import { CHART_ICON } from '../icons.ts'
 import { useChartText } from '../messages.ts'

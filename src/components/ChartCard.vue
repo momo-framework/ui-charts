@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Panel, usePart } from '@anidzen/momo-ui'
-import type { PassThrough } from '@anidzen/momo-ui'
+import { Panel, usePart } from '@momo-framework/ui'
+import type { PassThrough } from '@momo-framework/ui'
 import { computed } from 'vue'
 import { formatterFor, useLocaleCode } from '../format.ts'
 import type { ValueFormat } from '../format.ts'

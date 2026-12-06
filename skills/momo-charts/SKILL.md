@@ -1,11 +1,11 @@
 ---
 name: momo-charts
-description: Charts of Momo UI on ECharts, package @anidzen/momo-charts (MLineChart, MBarChart, MPieChart, MChartCard, MStatTrend and more). Use for any chart, graph, sparkline, dashboard tile or KPI card in a project where @anidzen/momo-charts is installed, before reaching for ECharts or another chart library directly.
+description: Charts of Momo UI on ECharts, package @momo-framework/charts (MLineChart, MBarChart, MPieChart, MChartCard, MStatTrend and more). Use for any chart, graph, sparkline, dashboard tile or KPI card in a project where @momo-framework/charts is installed, before reaching for ECharts or another chart library directly.
 ---
 
-# @anidzen/momo-charts
+# @momo-framework/charts
 
-Vue charts drawn from the tokens of `@anidzen/momo-ui`: colours, fonts and surfaces of the preset, light and dark, the language of the kit. ECharts loads lazily on the client the first time a chart mounts, so a page without charts pays nothing.
+Vue charts drawn from the tokens of `@momo-framework/ui`: colours, fonts and surfaces of the preset, light and dark, the language of the kit. ECharts loads lazily on the client the first time a chart mounts, so a page without charts pays nothing.
 
 ## Rules
 
@@ -21,13 +21,13 @@ Vue charts drawn from the tokens of `@anidzen/momo-ui`: colours, fonts and surfa
 ## Setup
 
 ```ts
-import MomoCharts from '@anidzen/momo-charts'
-import '@anidzen/momo-charts/styles.css'
+import MomoCharts from '@momo-framework/charts'
+import '@momo-framework/charts/styles.css'
 
 app.use(MomoCharts)
 ```
 
-In Nuxt add `@anidzen/momo-charts/nuxt` to `modules` next to `@anidzen/momo-nuxt`: it registers the charts with the prefix of the kit, the styles and `useChart`. `momo-nuxt` alone brings no charts.
+In Nuxt add `@momo-framework/charts/nuxt` to `modules` next to `@momo-framework/nuxt`: it registers the charts with the prefix of the kit, the styles and `useChart`. `momo-nuxt` alone brings no charts.
 
 ## Components
 

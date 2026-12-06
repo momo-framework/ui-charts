@@ -14,7 +14,7 @@ export default defineConfig({
       fileName: (_format, name) => `${name}.js`,
     },
     rollupOptions: {
-      external: ['vue', /^@anidzen\/momo-(ui|themes)/, /^echarts/, /^@nuxt\//, /^node:/],
+      external: ['vue', /^@momo-framework\/(ui|themes)/, /^echarts/, /^@nuxt\//, /^node:/],
     },
     sourcemap: true,
     minify: false,

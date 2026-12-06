@@ -1,4 +1,4 @@
-import type { IconData } from '@anidzen/momo-ui'
+import type { IconData } from '@momo-framework/ui'
 
 const stroke = (paths: string) => `<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">${paths}</g>`
 

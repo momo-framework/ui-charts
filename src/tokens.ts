@@ -1,4 +1,4 @@
-import { luminance } from '@anidzen/momo-themes'
+import { luminance } from '@momo-framework/themes'
 import { seriesPalette, toEngineColor } from './colors.ts'
 
 export type Tone = 'primary' | 'neutral' | 'positive' | 'negative' | 'warning' | 'info'

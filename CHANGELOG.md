@@ -28,13 +28,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Works with `@anidzen/momo-ui` 0.16, the kit without the phone input.
+- Works with `@momo-framework/ui` 0.16, the kit without the phone input.
 
 ## [0.4.0] - 2026-12-04
 
 ### Added
 
-- `@anidzen/momo-charts/nuxt`: the Nuxt module of the package. It needs `@anidzen/momo-nuxt` and registers the charts with the prefix of the kit, the styles (none with an unstyled kit) and `useChart`. An app without charts no longer gets ECharts: `momo-nuxt` stops bringing it.
+- `@momo-framework/charts/nuxt`: the Nuxt module of the package. It needs `@momo-framework/nuxt` and registers the charts with the prefix of the kit, the styles (none with an unstyled kit) and `useChart`. An app without charts no longer gets ECharts: `momo-nuxt` stops bringing it.
 
 ## [0.3.1] - 2026-11-26
 
@@ -52,7 +52,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- On `@anidzen/momo-ui` 0.15.
+- On `@momo-framework/ui` 0.15.
 
 ### Fixed
 
@@ -68,9 +68,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- On `@anidzen/momo-ui` 0.13.0. The kit leaves an `svg` with its own size alone, so the rule that stretched the SVG of ECharts back to the box is gone.
+- On `@momo-framework/ui` 0.13.0. The kit leaves an `svg` with its own size alone, so the rule that stretched the SVG of ECharts back to the box is gone.
 - Charts draw without animation when the kit has `motion: false` or the system asks for reduced motion.
-- `@anidzen/momo-nuxt` brings the charts itself.
+- `@momo-framework/nuxt` brings the charts itself.
 
 ## [0.1.0] - 2026-11-17
 
@@ -78,7 +78,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Charts on ECharts 6 with the SVG renderer, loaded once on the client when the first chart mounts: `MLineChart`, `MBarChart`, `MPieChart`, `MGaugeChart`, `MRadarChart`, `MHeatmapChart`, `MCalendarChart`, `MFunnelChart`, `MScatterChart`, `MTreemapChart`, `MSankeyChart`, `MCandlestickChart`, `MSparkline` and `MChart` for a raw option.
 - `MChartCard`, a dashboard card with the value, the change against the last period and the chart, and `MStatTrend`, a KPI tile with a sparkline in the tone of the change.
-- The look comes from the `--m-*` tokens of `@anidzen/momo-ui`: the series start with the primary and go on with hues of `@anidzen/momo-themes` far from it, lighter in the dark. A change of preset, primary, scheme or `MThemeScope` repaints through `setTheme` without a reload.
+- The look comes from the `--m-*` tokens of `@momo-framework/ui`: the series start with the primary and go on with hues of `@momo-framework/themes` far from it, lighter in the dark. A change of preset, primary, scheme or `MThemeScope` repaints through `setTheme` without a reload.
 - Skeleton while loading, the empty state of the kit with an icon, a message when ECharts fails to load; texts in en, ru and hy.
 - `useChart`, `readTokens` and `chartTheme` for charts of your own.
 - A skill for AI agents: `pnpm exec momo-charts-skills`.

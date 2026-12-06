@@ -1,5 +1,5 @@
-import { colors, parse, toHex } from '@anidzen/momo-themes'
-import type { ColorName } from '@anidzen/momo-themes'
+import { colors, parse, toHex } from '@momo-framework/themes'
+import type { ColorName } from '@momo-framework/themes'
 
 const OKLCH = /^oklch\(/i
 

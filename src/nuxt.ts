@@ -18,8 +18,8 @@ export function chartsSetup(dist: string, nuxt: { options: { alias: Record<strin
   const prefix = kit.prefix ?? 'M'
   const root = dirname(dist)
   const entry = join(dist, 'index.js')
-  nuxt.options.alias['@anidzen/momo-charts'] ??= root
-  nuxt.options.build.transpile.push('@anidzen/momo-charts', root)
+  nuxt.options.alias['@momo-framework/charts'] ??= root
+  nuxt.options.build.transpile.push('@momo-framework/charts', root)
   if (!kit.unstyled) {
     nuxt.options.css.push(join(dist, 'styles.css'))
   }
@@ -31,12 +31,12 @@ export function chartsSetup(dist: string, nuxt: { options: { alias: Record<strin
 
 const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: {
-    name: '@anidzen/momo-charts',
+    name: '@momo-framework/charts',
     configKey: 'momoCharts',
     compatibility: { nuxt: '>=4.1.0' },
   },
   moduleDependencies: {
-    '@anidzen/momo-nuxt': {},
+    '@momo-framework/nuxt': {},
   },
   setup(_options, nuxt) {
     chartsSetup(dirname(fileURLToPath(import.meta.url)), nuxt as never)

@@ -1,4 +1,4 @@
-import { useConfig } from '@anidzen/momo-ui'
+import { useConfig } from '@momo-framework/ui'
 import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import type { WatchHandle } from 'vue'
 import type { Ref, ShallowRef } from 'vue'

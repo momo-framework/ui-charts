@@ -1,4 +1,4 @@
-import { useConfig } from '@anidzen/momo-ui'
+import { useConfig } from '@momo-framework/ui'
 
 const MESSAGES = {
   en: { empty: 'No data for this period', failed: 'The chart did not load', previous: 'vs previous period' },

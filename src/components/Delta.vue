@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Icon, usePart } from '@anidzen/momo-ui'
-import type { PassThrough } from '@anidzen/momo-ui'
+import { Icon, usePart } from '@momo-framework/ui'
+import type { PassThrough } from '@momo-framework/ui'
 import { computed } from 'vue'
 import { useLocaleCode } from '../format.ts'
 import { CHART_ICON } from '../icons.ts'

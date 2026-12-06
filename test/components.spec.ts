@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CONFIG, useConfig } from '@anidzen/momo-ui'
+import { CONFIG, useConfig } from '@momo-framework/ui'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import MomoCharts, { BarChart, CalendarChart, CandlestickChart, Chart, ChartCard, FunnelChart, GaugeChart, HeatmapChart, LineChart, PieChart, RadarChart, SankeyChart, ScatterChart, Sparkline, StatTrend, TreemapChart, components, useChart } from '../src/index.ts'
 import { charts, engine } from './fake-engine.ts'

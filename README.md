@@ -1,29 +1,52 @@
-# @anidzen/momo-charts
+<div align="center">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <h1>
+    @momo-framework/charts
+  </h1>
+</div>
 
-Charts of [Momo UI](https://github.com/momo-framework/ui) on [ECharts](https://echarts.apache.org). They take colours, fonts and surfaces from the tokens of the kit, follow the preset, the primary and the dark scheme without a reload, speak the language of the kit and load ECharts only when the first chart mounts.
+<div align="center">
+
+  <a href="https://github.com/momo-framework/ui-charts/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-charts/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
+  <img src="https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3.5"/>
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
+
+</div>
+
+<div align="center">
+  <b>Charts of [Momo UI](https://github.com/momo-framework/ui) on [ECharts](https://echarts.apache.org). They take colours, fonts and surfaces from the tokens of the kit, follow the preset, the primary and the dark scheme without a reload, speak the language of the kit and load ECharts only when the first chart mounts.</b>
+</div>
+
+<div align="center">
+  🇬🇧 English · <a href="README.ru.md">🇷🇺 Русский</a> · <a href="README.hy.md">🇦🇲 Հայերեն</a>
+</div>
+
+---
 
 [Русский](README.ru.md) · [Հայերեն](README.hy.md)
 
 ## Install
 
 ```bash
-pnpm add @anidzen/momo-charts
+pnpm add @momo-framework/charts
 ```
 
-The package needs `@anidzen/momo-ui` 0.15 or later and Vue 3.5.
+The package needs `@momo-framework/ui` 0.15 or later and Vue 3.5.
 
 ```ts
-import MomoCharts from '@anidzen/momo-charts'
-import '@anidzen/momo-charts/styles.css'
+import MomoCharts from '@momo-framework/charts'
+import '@momo-framework/charts/styles.css'
 
 app.use(MomoCharts)
 ```
 
-In Nuxt add the module of the package next to `@anidzen/momo-nuxt`; it registers the charts with the prefix of the kit, the styles and `useChart`:
+In Nuxt add the module of the package next to `@momo-framework/nuxt`; it registers the charts with the prefix of the kit, the styles and `useChart`:
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@anidzen/momo-nuxt', '@anidzen/momo-charts/nuxt'],
+  modules: ['@momo-framework/nuxt', '@momo-framework/charts/nuxt'],
 })
 ```
 
@@ -63,3 +86,10 @@ Every chart takes `label` for screen readers, `height` (`16rem` by default), `lo
 ## License
 
 AGPL-3.0-or-later. ECharts is Apache-2.0.
+
+---
+
+<div align="center">
+  <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+</div>

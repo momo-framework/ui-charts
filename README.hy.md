@@ -1,24 +1,54 @@
-# @anidzen/momo-charts
+<div align="center">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <h1>
+    @momo-framework/charts
+  </h1>
+</div>
 
-[Momo UI](https://github.com/momo-framework/ui)-ի գծապատկերները [ECharts](https://echarts.apache.org)-ի վրա։ Գույները, տառատեսակները և մակերեսները վերցվում են kit-ի տոկեններից, հետևում են պրեսետին, հիմնական գույնին և մուգ սխեմային առանց վերաբեռնման։ ECharts-ը բեռնվում է միայն առաջին գծապատկերի հետ։
+<div align="center">
+
+  <a href="https://github.com/momo-framework/ui-charts/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-charts/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
+  <img src="https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3.5"/>
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
+
+</div>
+
+<div align="center">
+  <b>[Momo UI](https://github.com/momo-framework/ui)-ի գծապատկերները [ECharts](https://echarts.apache.org)-ի վրա։ Գույները, տառատեսակները և մակերեսները վերցվում են kit-ի տոկեններից, հետևում են պրեսետին, հիմնական գույնին և մուգ սխեմային առանց վերաբեռնման։ ECharts-ը բեռնվում է միայն առաջին գծապատկերի հետ։</b>
+</div>
+
+<div align="center">
+  <a href="README.md">🇬🇧 English</a> · <a href="README.ru.md">🇷🇺 Русский</a> · 🇦🇲 Հայերեն
+</div>
+
+---
 
 ```bash
-pnpm add @anidzen/momo-charts
+pnpm add @momo-framework/charts
 ```
 
 ```ts
-import MomoCharts from '@anidzen/momo-charts'
-import '@anidzen/momo-charts/styles.css'
+import MomoCharts from '@momo-framework/charts'
+import '@momo-framework/charts/styles.css'
 
 app.use(MomoCharts)
 ```
 
-Nuxt-ում ավելացրեք փաթեթի մոդուլը `@anidzen/momo-nuxt`-ի կողքին․ այն գրանցում է գծապատկերները կիտի նախածանցով, ոճերը և `useChart`-ը։
+Nuxt-ում ավելացրեք փաթեթի մոդուլը `@momo-framework/nuxt`-ի կողքին․ այն գրանցում է գծապատկերները կիտի նախածանցով, ոճերը և `useChart`-ը։
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@anidzen/momo-nuxt', '@anidzen/momo-charts/nuxt'],
+  modules: ['@momo-framework/nuxt', '@momo-framework/charts/nuxt'],
 })
 ```
 
 `pnpm exec momo-charts-skills`-ը տեղադրում է սկիլը `.claude/skills/momo-charts`-ում։
+
+---
+
+<div align="center">
+  <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+</div>
