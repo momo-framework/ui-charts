@@ -59,7 +59,11 @@ function areaFill(color: string | undefined, dark: boolean) {
   }
   return {
     color: {
-      type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+      type: 'linear',
+      x: 0,
+      y: 0,
+      x2: 0,
+      y2: 1,
       colorStops: [{ offset: 0, color: `${color}${dark ? '4d' : '33'}` }, { offset: 1, color: `${color}00` }],
     },
   }
@@ -248,7 +252,10 @@ export function calendarOption(tokens: ChartTokens, input: CalendarInput): Chart
     visualMap: { ...scaleOf(input.values.map(value => value[1])), show: false, inRange: { color: [tokens.sunken, color] } },
     calendar: {
       range: input.range,
-      top: 24, left: 48, right: 8, bottom: 8,
+      top: 24,
+      left: 48,
+      right: 8,
+      bottom: 8,
       cellSize: ['auto', 14],
       splitLine: { show: false },
       itemStyle: { color: tokens.sunken, borderColor: tokens.surface, borderWidth: 3 },
@@ -291,7 +298,10 @@ export function funnelOption(tokens: ChartTokens, input: FunnelInput): ChartOpti
     tooltip: { trigger: 'item', valueFormatter: input.format },
     series: [{
       type: 'funnel',
-      left: '10%', right: '10%', top: 8, bottom: legend.show ? 40 : 8,
+      left: '10%',
+      right: '10%',
+      top: 8,
+      bottom: legend.show ? 40 : 8,
       minSize: '20%',
       gap: 2,
       sort: 'descending',
@@ -366,7 +376,10 @@ export function treemapOption(tokens: ChartTokens, input: TreemapInput): ChartOp
     series: [{
       type: 'treemap',
       data,
-      top: 0, left: 0, right: 0, bottom: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
       roam: false,
       nodeClick: false,
       breadcrumb: { show: false },
@@ -389,7 +402,10 @@ export function sankeyOption(tokens: ChartTokens, input: SankeyInput): ChartOpti
     tooltip: { trigger: 'item', valueFormatter: input.format },
     series: [{
       type: 'sankey',
-      left: 8, right: 96, top: 8, bottom: 8,
+      left: 8,
+      right: 96,
+      top: 8,
+      bottom: 8,
       nodeGap: 12,
       nodeWidth: 12,
       emphasis: { focus: 'adjacency' },
