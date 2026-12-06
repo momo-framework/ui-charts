@@ -1,0 +1,18 @@
+export const chartNames = [
+  'BarChart',
+  'CalendarChart',
+  'CandlestickChart',
+  'Chart',
+  'ChartCard',
+  'FunnelChart',
+  'GaugeChart',
+  'HeatmapChart',
+  'LineChart',
+  'PieChart',
+  'RadarChart',
+  'SankeyChart',
+  'ScatterChart',
+  'Sparkline',
+  'StatTrend',
+  'TreemapChart',
+] as const

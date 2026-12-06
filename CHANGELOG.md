@@ -1,0 +1,84 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [0.4.4] - 2026-12-04
+
+### Fixed
+
+- The total of a donut stands in the middle of the ring: the ring moves up for a legend below and down for a legend above, and the total now follows it.
+
+## [0.4.3] - 2026-12-04
+
+### Fixed
+
+- The skill told agents that `momo-nuxt` brings the charts; it now names the module of the package.
+
+## [0.4.2] - 2026-12-04
+
+### Fixed
+
+- 0.4.1 never reached the registry: on a slow runner the first load of ECharts took longer than the test allowed and a theme change was checked after a fixed 5 ms. The engine tests wait up to 30 s, the theme tests until the change is painted.
+
+## [0.4.1] - 2026-12-04
+
+### Changed
+
+- Works with `@anidzen/momo-ui` 0.16, the kit without the phone input.
+
+## [0.4.0] - 2026-12-04
+
+### Added
+
+- `@anidzen/momo-charts/nuxt`: the Nuxt module of the package. It needs `@anidzen/momo-nuxt` and registers the charts with the prefix of the kit, the styles (none with an unstyled kit) and `useChart`. An app without charts no longer gets ECharts: `momo-nuxt` stops bringing it.
+
+## [0.3.1] - 2026-11-26
+
+### Fixed
+
+- A chart reads theme colours written as `lab()`, `lch()`, `oklab()` or `rgb()`, as a production build minifies them. Every chart said "The chart did not load" in a built app and worked under `nuxt dev`. Needs `momo-themes` ^0.3.3.
+- A chart that fails to load tells the console why, next to the message on the screen.
+
+## [0.3.0] - 2026-11-18
+
+### Added
+
+- `description` on every chart: the finding in words, tied to the picture with `aria-describedby` for screen readers.
+- The delta of `ChartCard` and `StatTrend` takes `pt` and follows `unstyled`.
+
+### Changed
+
+- On `@anidzen/momo-ui` 0.15.
+
+### Fixed
+
+- The texts of a chart follow a regional language (`hy-AM`, `ru-RU`) and fall back to English for any unknown code.
+
+## [0.2.1] - 2026-11-17
+
+### Fixed
+
+- 0.2.0 never reached the registry: a GSAP tick of the empty state of the kit fired after the test environment was gone. Tests run with the motion of the kit off, and the ones that check the animation of a chart turn it on. Same charts as 0.2.0.
+
+## [0.2.0] - 2026-11-17
+
+### Changed
+
+- On `@anidzen/momo-ui` 0.13.0. The kit leaves an `svg` with its own size alone, so the rule that stretched the SVG of ECharts back to the box is gone.
+- Charts draw without animation when the kit has `motion: false` or the system asks for reduced motion.
+- `@anidzen/momo-nuxt` brings the charts itself.
+
+## [0.1.0] - 2026-11-17
+
+### Added
+
+- Charts on ECharts 6 with the SVG renderer, loaded once on the client when the first chart mounts: `MLineChart`, `MBarChart`, `MPieChart`, `MGaugeChart`, `MRadarChart`, `MHeatmapChart`, `MCalendarChart`, `MFunnelChart`, `MScatterChart`, `MTreemapChart`, `MSankeyChart`, `MCandlestickChart`, `MSparkline` and `MChart` for a raw option.
+- `MChartCard`, a dashboard card with the value, the change against the last period and the chart, and `MStatTrend`, a KPI tile with a sparkline in the tone of the change.
+- The look comes from the `--m-*` tokens of `@anidzen/momo-ui`: the series start with the primary and go on with hues of `@anidzen/momo-themes` far from it, lighter in the dark. A change of preset, primary, scheme or `MThemeScope` repaints through `setTheme` without a reload.
+- Skeleton while loading, the empty state of the kit with an icon, a message when ECharts fails to load; texts in en, ru and hy.
+- `useChart`, `readTokens` and `chartTheme` for charts of your own.
+- A skill for AI agents: `pnpm exec momo-charts-skills`.

@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { ValueFormat } from '../format.ts'
+import { cartesianOption } from '../options.ts'
+import type { ChartSeries, LegendPlacement } from '../options.ts'
+import type { OptionOf } from '../use-chart.ts'
+import { useFormats } from '../use-formats.ts'
+import Chart from './Chart.vue'
+
+const props = defineProps<{
+  categories: (string | number)[]
+  series: ChartSeries[]
+  label: string
+  area?: boolean
+  smooth?: boolean
+  stacked?: boolean
+  zoom?: boolean
+  legend?: LegendPlacement
+  format?: ValueFormat
+  height?: string
+  loading?: boolean
+  emptyText?: string
+}>()
+
+const emit = defineEmits<{ select: [params: unknown] }>()
+
+const formats = useFormats(props)
+const empty = computed(() => !props.series.some(series => series.data.some(value => value !== null)))
+const option: OptionOf = tokens => cartesianOption(tokens, {
+  categories: props.categories,
+  series: props.series,
+  kind: props.area ? 'area' : 'line',
+  stacked: props.stacked,
+  smooth: props.smooth,
+  zoom: props.zoom,
+  legend: props.legend,
+  format: formats.value.value,
+  axisFormat: formats.axis.value,
+})
+</script>
+
+<template>
+  <Chart kind="line" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)" />
+</template>
