@@ -83,6 +83,23 @@ Every chart takes `label` for screen readers, `height` (`16rem` by default), `lo
 
 `pnpm exec momo-charts-skills` puts the skill into `.claude/skills/momo-charts` of the project.
 
+## Storybook
+
+Every component with its variants is in the [Storybook](https://momo-framework.github.io/ui-charts/). The [Storybook of the kit](https://momo-framework.github.io/ui/) shows it in the sidebar too.
+
+## Development
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm storybook
+```
+
+`pnpm test` runs the unit tests and every story in Chromium with an accessibility check, and fails below 100% coverage.
+
 ## License
 
 AGPL-3.0-or-later. ECharts is Apache-2.0.

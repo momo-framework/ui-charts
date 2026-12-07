@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-07
+
+### Added
+
+- Storybook with every component and its variants at https://momo-framework.github.io/ui-charts/, also shown in the Storybook of the kit. `pnpm test` runs each story in Chromium with an accessibility check.
+
+### Changed
+
+- Works with `@momo-framework/ui` 0.18.
+
+### Fixed
+
+- A `LineChart` with a series of `kind: 'bar'` threw in ECharts and drew nothing: it loaded the line part of ECharts only. It loads the bar part, which holds both, as soon as a series is a bar.
+
 ## [0.4.5] - 2026-12-06
 
 ### Changed

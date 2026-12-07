@@ -25,6 +25,7 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [params: unknown] }>()
 
 const formats = useFormats(props)
+const engine = computed(() => (props.series.some(series => series.kind === 'bar') ? 'bar' : 'line'))
 const empty = computed(() => !props.series.some(series => series.data.some(value => value !== null)))
 const option: OptionOf = tokens => cartesianOption(tokens, {
   categories: props.categories,
@@ -40,5 +41,5 @@ const option: OptionOf = tokens => cartesianOption(tokens, {
 </script>
 
 <template>
-  <Chart kind="line" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)" />
+  <Chart :kind="engine" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)" />
 </template>

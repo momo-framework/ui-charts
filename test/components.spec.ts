@@ -274,6 +274,13 @@ describe('typed charts', () => {
     expect(wrapper.attributes('data-state')).toBe('empty')
   })
 
+  it('loads the bar engine for a line chart with a bar series, the line engine otherwise', () => {
+    const mixed = mount(LineChart, { props: { label: 'x', categories: ['a'], series: [{ name: 'a', data: [1], kind: 'bar' }, { name: 'b', data: [2] }] } })
+    const plain = mount(LineChart, { props: { label: 'x', categories: ['a'], series: [{ name: 'b', data: [2] }] } })
+    expect(mixed.findComponent(Chart).props('kind')).toBe('bar')
+    expect(plain.findComponent(Chart).props('kind')).toBe('line')
+  })
+
   it('draws sparkline bars on the bar engine', async () => {
     mount(Sparkline, { props: { label: 'x', data: [1, 2], kind: 'bar' } })
     await flushPromises()

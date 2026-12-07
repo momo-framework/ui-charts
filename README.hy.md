@@ -46,6 +46,23 @@ export default defineNuxtConfig({
 
 `pnpm exec momo-charts-skills`-ը տեղադրում է սկիլը `.claude/skills/momo-charts`-ում։
 
+## Storybook
+
+Յուրաքանչյուր կոմպոնենտ իր բոլոր տարբերակներով [Storybook](https://momo-framework.github.io/ui-charts/)-ում է։ [Կիտի Storybook](https://momo-framework.github.io/ui/)-ը նույնպես ցույց է տալիս այն կողային վահանակում։
+
+## Մշակում
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm storybook
+```
+
+`pnpm test`-ը գործարկում է unit թեստերը և յուրաքանչյուր պատմություն Chromium-ում՝ մատչելիության ստուգմամբ, և ձախողվում է 100%-ից ցածր ծածկույթի դեպքում։
+
 ---
 
 <div align="center">
