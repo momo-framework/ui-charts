@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.5.1] - 2026-12-07
 
+### Added
+
+- `MLineChart baseline="data"` starts the value axis near the lowest value instead of zero, so a rate that moves by tenths around 360 is a line that moves, not a flat one at the top. Bars and the default keep the zero. Type `Baseline`.
+
 ### Changed
 
 - The logo in the READMEs is the mark of Momo again, `png/mark/momo-mark-480.png` from `momo-framework/design-assets`.

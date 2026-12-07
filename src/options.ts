@@ -28,9 +28,12 @@ export interface CartesianInput {
   horizontal?: boolean
   zoom?: boolean
   legend?: LegendPlacement
+  baseline?: Baseline
   format: Formatter
   axisFormat: Formatter
 }
+
+export type Baseline = 'zero' | 'data'
 
 const toneColor = (tokens: ChartTokens, tone: Tone | undefined) => (tone ? tokens.tones[tone] : undefined)
 
@@ -75,6 +78,7 @@ export function cartesianOption(tokens: ChartTokens, input: CartesianInput): Cha
   const category = { type: 'category', data: input.categories, boundaryGap: input.kind === 'bar' || input.series.some(series => series.kind === 'bar') }
   const values = (twoAxes ? ['start', 'end'] : ['start']).map((side, index) => ({
     type: 'value',
+    scale: input.baseline === 'data',
     axisLabel: { formatter: (value: number) => input.axisFormat(value) },
     splitLine: { show: index === 0 },
     position: input.horizontal ? (side === 'start' ? 'bottom' : 'top') : (side === 'start' ? 'left' : 'right'),
