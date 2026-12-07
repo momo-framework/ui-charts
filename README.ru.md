@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/charts
   </h1>
@@ -54,13 +54,19 @@ export default defineNuxtConfig({
 
 Каждый график принимает `label` для скринридеров, `height` (по умолчанию `16rem`), `loading` и `format`, а по клику отдаёт событие `select`. Без данных показывается пустое состояние kit.
 
-## Для ИИ-агентов
-
-`pnpm exec momo-charts-skills` кладёт скилл в `.claude/skills/momo-charts`.
-
 ## Storybook
 
 Каждый компонент со всеми вариантами есть в [Storybook](https://momo-framework.github.io/ui-charts/). [Storybook кита](https://momo-framework.github.io/ui/) тоже показывает его в боковой панели.
+
+## Скилл для ИИ-агентов
+
+Пакет поставляет скилл `momo-charts` в `dist/skills/momo-charts`. Установщик кита копирует его в `.claude/skills` вместе со скиллом кита:
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+Заметка каждого графика лежит рядом с ним в `src/components/<Name>.md`, сборка добавляет API из кода. Правила в [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
 
 ## Разработка
 

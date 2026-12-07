@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/charts
   </h1>
@@ -44,11 +44,19 @@ export default defineNuxtConfig({
 })
 ```
 
-`pnpm exec momo-charts-skills`-ը տեղադրում է սկիլը `.claude/skills/momo-charts`-ում։
-
 ## Storybook
 
 Յուրաքանչյուր կոմպոնենտ իր բոլոր տարբերակներով [Storybook](https://momo-framework.github.io/ui-charts/)-ում է։ [Կիտի Storybook](https://momo-framework.github.io/ui/)-ը նույնպես ցույց է տալիս այն կողային վահանակում։
+
+## Սքիլ ԱԲ գործակալների համար
+
+Փաթեթում կա `momo-charts` սքիլը `dist/skills/momo-charts`-ում։ Կիտի տեղադրիչը այն պատճենում է `.claude/skills` կիտի սքիլի հետ միասին՝
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+Յուրաքանչյուր գծապատկերի նշումը նրա կողքին է՝ `src/components/<Name>.md`-ում, build-ը կոդից ավելացնում է API-ն։ Կանոնները [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md)-ում են։
 
 ## Մշակում
 

@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Added
+
+- The skill `momo-charts` gets a page per chart and per function with the props, events, slots and signatures read from the code. The note of each chart sits next to it in `src/components/<Name>.md`.
+
+### Changed
+
+- Storybook opens on neutral greys and a black primary colour, shows the drawn logo of Momo, and the Language switch translates Storybook itself into Russian.
+- Works with `@momo-framework/ui` 0.19.
+
+### Removed
+
+- `momo-charts-skills`: `pnpm exec momo-ui-skills` of the kit installs the skill of the charts with every other skill of Momo.
+
 ## [0.4.6] - 2026-12-07
 
 ### Added
