@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/charts
   </h1>
@@ -79,13 +79,19 @@ export default defineNuxtConfig({
 
 Every chart takes `label` for screen readers, `height` (`16rem` by default), `loading`, `format` (`Intl.NumberFormatOptions` or a function) and emits `select` on a click. Empty data shows the empty state of the kit.
 
-## For AI agents
-
-`pnpm exec momo-charts-skills` puts the skill into `.claude/skills/momo-charts` of the project.
-
 ## Storybook
 
 Every component with its variants is in the [Storybook](https://momo-framework.github.io/ui-charts/). The [Storybook of the kit](https://momo-framework.github.io/ui/) shows it in the sidebar too.
+
+## Skill for AI agents
+
+The package ships the skill `momo-charts` in `dist/skills/momo-charts`. The installer of the kit copies it into `.claude/skills` with the skill of the kit:
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+The note of each chart sits next to it in `src/components/<Name>.md`, the build adds the API from the code. The rules are in [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
 
 ## Development
 

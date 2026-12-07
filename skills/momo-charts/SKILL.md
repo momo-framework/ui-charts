@@ -31,24 +31,9 @@ In Nuxt add `@momo-framework/charts/nuxt` to `modules` next to `@momo-framework/
 
 ## Components
 
-| Component | Use it for | Data |
-| --- | --- | --- |
-| `MLineChart` | a value over time; `area`, `smooth`, `stacked`, `zoom` | `categories`, `series: { name, data, tone?, kind?, axis?: 'end' }[]` |
-| `MBarChart` | comparing categories; `horizontal`, `stacked`, `zoom`. A series with `kind: 'line'` mixes in a line | same as `MLineChart` |
-| `MPieChart` | parts of a whole, up to six; `donut`, `half`, `total` (true or text in the middle) | `items: { name, value, tone? }[]` |
-| `MGaugeChart` | one value against a range: load, plan done | `value`, `min`, `max`, `caption`, `tone` |
-| `MRadarChart` | a profile over several measures | `indicators: { name, max? }[]`, `series: { name, data }[]` |
-| `MHeatmapChart` | a value by two categories: weekday × hour | `x`, `y`, `values: [xIndex, yIndex, value][]` |
-| `MCalendarChart` | a value per day over a year or a range | `range: '2026'` or `[from, to]`, `values: [isoDate, value][]` |
-| `MFunnelChart` | stages that narrow: leads to visits | `items` |
-| `MScatterChart` | two measures per point; `bubble` with a third for size | `series: { name, data: [x, y, size?][] }[]` |
-| `MTreemapChart` | nested shares; `sunburst` for rings | `items: { name, value?, tone?, children? }[]` |
-| `MSankeyChart` | flows between stages | `nodes: { name, tone? }[]`, `links: { source, target, value }[]` |
-| `MCandlestickChart` | open, close, low, high per period | `categories`, `values: [open, close, low, high][]` |
-| `MSparkline` | a tiny trend inside a table cell or a tile; `kind`: `area`, `line`, `bar` | `data`, `labels?` |
-| `MChart` | anything else, a raw ECharts option | `option` |
-| `MChartCard` | a dashboard card: `title`, `value`, `delta` (percent), `invert`, `#actions`, `#footer`, the chart in the default slot | |
-| `MStatTrend` | a KPI tile: `label`, `value`, `delta`, `trend` points, `hint`; the line takes the tone of the change | |
+Each row links to the notes and the full API of the component.
+
+{{components}}
 
 ## Dashboard
 
@@ -74,3 +59,7 @@ In Nuxt add `@momo-framework/charts/nuxt` to `modules` next to `@momo-framework/
 ## Theme
 
 Charts read `--m-*` tokens from their own element, so `MThemeScope` and a change of preset, primary or scheme repaint them without a reload. `useChart(host, tokens => option)` gives the same in a component of your own; `chartTheme(readTokens(el))` gives the ECharts theme object. With `motion: false` in the kit or reduced motion in the system, charts draw without animation.
+
+## Functions
+
+{{functions}}
