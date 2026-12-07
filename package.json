@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/charts",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Charts of Momo UI on ECharts: drawn from the tokens of the kit, light and dark, lazy loaded",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
