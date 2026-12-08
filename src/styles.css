@@ -1,11 +1,19 @@
 @layer momo.components {
-  .m-chart { position: relative; inline-size: 100%; min-inline-size: 0; }
-  .m-chart > [data-part='canvas'] { position: absolute; inset: 0; }
-  .m-chart > [data-part='canvas']:not([data-state='ready']) { visibility: hidden; }
+  .m-chart { position: relative; display: flex; flex-direction: column; gap: var(--m-space-xs); inline-size: 100%; min-inline-size: 0; }
+  .m-chart > [data-part='plot'] { position: relative; flex: 1 1 auto; min-block-size: 0; }
+  .m-chart > [data-part='plot'] > [data-part='canvas'] { position: absolute; inset: 0; }
+  .m-chart > [data-part='plot'] > [data-part='canvas']:not([data-state='ready']) { visibility: hidden; }
+  .m-chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-xxs); margin: 0; padding: 0; list-style: none; }
+  .m-chart-legend > li { display: flex; min-inline-size: 0; max-inline-size: 16rem; }
+  .m-chart-legend > li > * { min-inline-size: 0; max-inline-size: 100%; }
+  .m-chart-legend > li [data-scope='button'][data-part='label'] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-chart-legend > li[data-hidden] [data-scope='button'][data-part='label'] { color: var(--m-text-subtle); text-decoration: line-through; }
+  .m-chart-legend > li[data-hidden] [data-part='swatch'] { opacity: 0.3; }
+  .m-chart-legend [data-scope='chart-legend'][data-part='swatch'] { display: inline-block; flex: none; inline-size: 0.625rem; block-size: 0.625rem; border-radius: var(--m-radius-full, 999px); }
   .m-chart > [data-part='overlay'] { position: absolute; inset: 0; display: grid; place-items: center; }
   .m-chart > [data-part='overlay'] > .m-skeleton { inline-size: 100%; block-size: 100%; }
   .m-chart[data-sparkline] > [data-part='overlay'] { display: none; }
-  .m-chart[data-sparkline] > [data-part='canvas'] { visibility: visible; }
+  .m-chart[data-sparkline] > [data-part='plot'] > [data-part='canvas'] { visibility: visible; }
 
   .m-chart-delta { display: inline-flex; align-items: center; gap: var(--m-space-xxs); color: var(--m-text-muted); font-size: var(--m-font-size-sm); font-variant-numeric: tabular-nums; font-weight: var(--m-font-weight-medium); white-space: nowrap; }
   .m-chart-delta[data-tone='positive'] { color: var(--m-positive-text); }

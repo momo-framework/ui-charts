@@ -18,6 +18,7 @@ export interface ChartSetup {
 export interface UseChart {
   chart: ShallowRef<ChartInstance | undefined>
   tokens: ShallowRef<ChartTokens | undefined>
+  drawn: ShallowRef<ChartOption | undefined>
   failed: ShallowRef<unknown>
 }
 
@@ -55,6 +56,7 @@ export function useChart(host: Ref<HTMLElement | undefined>, optionOf: OptionOf,
   const chart = shallowRef<ChartInstance>()
   const tokens = shallowRef<ChartTokens>()
   const failed = shallowRef<unknown>()
+  const drawn = shallowRef<ChartOption>()
   let resize: ResizeObserver | undefined
   let stopTheme: (() => void) | undefined
   let stopDraw: WatchHandle | undefined
@@ -77,6 +79,7 @@ export function useChart(host: Ref<HTMLElement | undefined>, optionOf: OptionOf,
       }
       stopDraw = watch(() => optionOf(tokens.value as ChartTokens), (next) => {
         if (next) {
+          drawn.value = next
           const still = config.motion === false || matchMedia('(prefers-reduced-motion: reduce)').matches
           instance.setOption(still ? stillOption(next) : next, { notMerge: true, lazyUpdate: true })
         }
@@ -107,5 +110,5 @@ export function useChart(host: Ref<HTMLElement | undefined>, optionOf: OptionOf,
     chart.value = undefined
   })
 
-  return { chart, tokens, failed }
+  return { chart, tokens, drawn, failed }
 }

@@ -23,7 +23,23 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [params: unknown] }>()
 
+const ROW_REM = 1.75
+const AXES_REM = 3
+const LEGEND_REM = 2.5
+const MIN_REM = 16
+const MAX_REM = 32
+const ROWS = Math.floor((MAX_REM - AXES_REM) / ROW_REM)
+
 const formats = useFormats(props)
+const legendShown = computed(() => props.legend ? props.legend !== 'none' : props.series.length > 1)
+const size = computed(() => {
+  if (props.height || !props.horizontal) {
+    return props.height
+  }
+  const rows = Math.min(props.categories.length, ROWS)
+  const rem = rows * ROW_REM + AXES_REM + (legendShown.value ? LEGEND_REM : 0)
+  return `${Math.min(MAX_REM + LEGEND_REM, Math.max(MIN_REM, rem))}rem`
+})
 const empty = computed(() => !props.series.some(series => series.data.some(value => value !== null)))
 const option: OptionOf = tokens => cartesianOption(tokens, {
   categories: props.categories,
@@ -32,6 +48,7 @@ const option: OptionOf = tokens => cartesianOption(tokens, {
   stacked: props.stacked,
   horizontal: props.horizontal,
   zoom: props.zoom,
+  rows: props.horizontal && !props.height ? ROWS : undefined,
   legend: props.legend,
   format: formats.value.value,
   axisFormat: formats.axis.value,
@@ -39,5 +56,5 @@ const option: OptionOf = tokens => cartesianOption(tokens, {
 </script>
 
 <template>
-  <Chart kind="bar" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)" />
+  <Chart kind="bar" :option :label :height="size" :loading :empty :empty-text="emptyText" @select="emit('select', $event)" />
 </template>

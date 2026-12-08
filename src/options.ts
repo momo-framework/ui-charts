@@ -27,6 +27,7 @@ export interface CartesianInput {
   smooth?: boolean
   horizontal?: boolean
   zoom?: boolean
+  rows?: number
   legend?: LegendPlacement
   baseline?: Baseline
   format: Formatter
@@ -37,18 +38,47 @@ export type Baseline = 'zero' | 'data'
 
 const toneColor = (tokens: ChartTokens, tone: Tone | undefined) => (tone ? tokens.tones[tone] : undefined)
 
-export function legendOf(count: number, placement: LegendPlacement | undefined): Record<string, unknown> {
-  const where = placement ?? (count > 1 ? 'bottom' : 'none')
-  return where === 'none' ? { show: false } : { show: true, type: 'scroll', [where]: 0, left: 'center' }
+export interface Legend {
+  show: false
+  placement: LegendPlacement
 }
 
-function gridOf(legend: Record<string, unknown>, zoom: boolean | undefined): Record<string, unknown> {
-  const legendSpace = legend.show ? 32 : 8
+export function legendOf(count: number, placement: LegendPlacement | undefined): Legend {
+  return { show: false, placement: placement ?? (count > 1 ? 'bottom' : 'none') }
+}
+
+export interface LegendEntry {
+  name: string
+  color: string
+}
+
+type Drawn = { itemStyle?: { color?: unknown }, name?: string }
+type DrawnSeries = Drawn & { type?: string, data?: unknown[] }
+
+const BY_ITEM = new Set(['pie', 'funnel', 'radar'])
+
+export function legendEntries(option: ChartOption | undefined, palette: string[]): { placement: LegendPlacement, entries: LegendEntry[] } {
+  const legend = option?.legend as Partial<Legend> | undefined
+  const placement = legend?.placement ?? 'none'
+  if (placement === 'none') {
+    return { placement, entries: [] }
+  }
+  const series = (option?.series ?? []) as DrawnSeries[]
+  const first = series[0]
+  const drawn = (first && BY_ITEM.has(first.type ?? '') ? first.data ?? [] : series) as Drawn[]
+  const entries = drawn.map((item, index) => ({
+    name: String(item.name ?? ''),
+    color: typeof item.itemStyle?.color === 'string' ? item.itemStyle.color : palette[index % palette.length] ?? '',
+  }))
+  return { placement, entries }
+}
+
+function gridOf(zoom: boolean | undefined, side = false): Record<string, unknown> {
   return {
     left: 0,
-    right: 8,
-    top: legend.top === 0 ? legendSpace + 4 : 8,
-    bottom: (legend.bottom === 0 ? legendSpace : 0) + (zoom ? 40 : 0),
+    right: side ? 28 : 8,
+    top: 8,
+    bottom: zoom ? 40 : 0,
     outerBoundsMode: 'same',
     outerBoundsContain: 'axisLabel',
   }
@@ -72,8 +102,16 @@ function areaFill(color: string | undefined, dark: boolean) {
   }
 }
 
+function rowZoom(rows: number): Record<string, unknown>[] {
+  return [
+    { type: 'inside', yAxisIndex: 0, startValue: 0, endValue: rows - 1, zoomOnMouseWheel: false, moveOnMouseWheel: true, moveOnMouseMove: false },
+    { type: 'slider', yAxisIndex: 0, startValue: 0, endValue: rows - 1, right: 0, width: 12, showDetail: false, brushSelect: false, zoomLock: true },
+  ]
+}
+
 export function cartesianOption(tokens: ChartTokens, input: CartesianInput): ChartOption {
   const legend = legendOf(input.series.length, input.legend)
+  const scrolls = Boolean(input.horizontal && input.rows && input.categories.length > input.rows)
   const twoAxes = input.series.some(series => series.axis === 'end')
   const category = { type: 'category', data: input.categories, boundaryGap: input.kind === 'bar' || input.series.some(series => series.kind === 'bar') }
   const values = (twoAxes ? ['start', 'end'] : ['start']).map((side, index) => ({
@@ -105,11 +143,11 @@ export function cartesianOption(tokens: ChartTokens, input: CartesianInput): Cha
   })
   return {
     legend,
-    grid: gridOf(legend, input.zoom),
+    grid: gridOf(input.zoom, scrolls),
     tooltip: { trigger: 'axis', axisPointer: { type: input.kind === 'bar' ? 'shadow' : 'line' }, valueFormatter: input.format },
     xAxis: input.horizontal ? values : category,
     yAxis: input.horizontal ? { ...category, inverse: true } : values,
-    dataZoom: input.zoom ? [{ type: 'inside' }, { type: 'slider', height: 24, bottom: legend.bottom === 0 ? 32 : 8 }] : undefined,
+    dataZoom: scrolls ? rowZoom(input.rows as number) : (input.zoom ? [{ type: 'inside' }, { type: 'slider', height: 24, bottom: 8 }] : undefined),
     series,
   }
 }
@@ -123,20 +161,10 @@ export interface PieInput {
   format: Formatter
 }
 
-function pieMiddle(legend: Record<string, unknown>, half: boolean | undefined): string {
-  if (half) {
-    return '75%'
-  }
-  if (legend.bottom === 0) {
-    return '45%'
-  }
-  return legend.top === 0 ? '55%' : '50%'
-}
-
 export function pieOption(tokens: ChartTokens, input: PieInput): ChartOption {
   const legend = legendOf(input.items.length, input.legend)
   const inner = input.donut || input.center !== undefined ? '62%' : 0
-  const middle = pieMiddle(legend, input.half)
+  const middle = input.half ? '75%' : '50%'
   return {
     legend,
     tooltip: { trigger: 'item', valueFormatter: input.format },
@@ -204,7 +232,7 @@ export function radarOption(tokens: ChartTokens, input: RadarInput): ChartOption
   return {
     legend,
     tooltip: { trigger: 'item', valueFormatter: input.format },
-    radar: { indicator: input.indicators, radius: '68%', center: ['50%', legend.show ? '46%' : '50%'] },
+    radar: { indicator: input.indicators, radius: '68%', center: ['50%', '50%'] },
     series: [{
       type: 'radar',
       symbol: 'none',
@@ -305,7 +333,7 @@ export function funnelOption(tokens: ChartTokens, input: FunnelInput): ChartOpti
       left: '10%',
       right: '10%',
       top: 8,
-      bottom: legend.show ? 40 : 8,
+      bottom: 8,
       minSize: '20%',
       gap: 2,
       sort: 'descending',
@@ -330,7 +358,7 @@ export function scatterOption(tokens: ChartTokens, input: ScatterInput): ChartOp
   const largest = Math.max(1, ...sizes)
   return {
     legend,
-    grid: gridOf(legend, false),
+    grid: gridOf(false),
     tooltip: { trigger: 'item', formatter: (params: { seriesName: string, value: [number, number, number?] }) => `${params.seriesName}<br>${input.format(params.value[0])} · ${input.format(params.value[1])}` },
     xAxis: { type: 'value', scale: true, axisLabel: { formatter: (value: number) => input.axisFormat(value) }, splitLine: { show: false } },
     yAxis: { type: 'value', scale: true, axisLabel: { formatter: (value: number) => input.axisFormat(value) } },
@@ -432,7 +460,7 @@ export interface CandlestickInput {
 
 export function candlestickOption(tokens: ChartTokens, input: CandlestickInput): ChartOption {
   return {
-    grid: gridOf({ show: false }, input.zoom),
+    grid: gridOf(input.zoom),
     tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, valueFormatter: input.format },
     xAxis: { type: 'category', data: input.categories, boundaryGap: true },
     yAxis: { type: 'value', scale: true, axisLabel: { formatter: (value: number) => input.axisFormat(value) } },

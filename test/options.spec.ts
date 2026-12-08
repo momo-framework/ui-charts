@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { calendarOption, candlestickOption, cartesianOption, funnelOption, gaugeOption, heatmapOption, legendOf, months, pieOption, radarOption, sankeyOption, scatterOption, sparklineOption, treemapOption, weekdays, weekStart } from '../src/options.ts'
+import { calendarOption, candlestickOption, cartesianOption, funnelOption, gaugeOption, heatmapOption, legendEntries, legendOf, months, pieOption, radarOption, sankeyOption, scatterOption, sparklineOption, treemapOption, weekdays, weekStart } from '../src/options.ts'
 import { sampleTokens } from './tokens.ts'
 
 const format = (value: unknown) => `v${String(value)}`
@@ -9,10 +9,23 @@ type Loose = Record<string, any>
 
 describe('legend', () => {
   it('shows below for many series and hides for one', () => {
-    expect(legendOf(2, undefined)).toMatchObject({ show: true, bottom: 0 })
-    expect(legendOf(1, undefined)).toEqual({ show: false })
-    expect(legendOf(1, 'top')).toMatchObject({ show: true, top: 0 })
-    expect(legendOf(3, 'none')).toEqual({ show: false })
+    expect(legendOf(2, undefined)).toEqual({ show: false, placement: 'bottom' })
+    expect(legendOf(1, undefined)).toEqual({ show: false, placement: 'none' })
+    expect(legendOf(1, 'top')).toEqual({ show: false, placement: 'top' })
+    expect(legendOf(3, 'none')).toEqual({ show: false, placement: 'none' })
+  })
+
+  it('lists series or items with their colours for the kit legend', () => {
+    const palette = ['#111111', '#222222']
+    const bars = cartesianOption(tokens, { categories: ['a'], series: [{ name: 'A', data: [1] }, { name: 'B', data: [2], tone: 'negative' }], kind: 'bar', format, axisFormat: format })
+    expect(legendEntries(bars, palette)).toEqual({ placement: 'bottom', entries: [{ name: 'A', color: '#0088aa' }, { name: 'B', color: '#dd3333' }] })
+    const pie = pieOption(tokens, { items: [{ name: 'x', value: 1 }, { name: 'y', value: 2, tone: 'positive' }, { name: 'z', value: 3 }], format })
+    expect(legendEntries(pie, palette).entries).toEqual([{ name: 'x', color: '#111111' }, { name: 'y', color: '#00aa55' }, { name: 'z', color: '#111111' }])
+    expect(legendEntries({ legend: { placement: 'top' }, series: [{ type: 'pie' }, {}] }, []).entries).toEqual([])
+    expect(legendEntries({ legend: { placement: 'top' }, series: [{ itemStyle: {} }] }, []).entries).toEqual([{ name: '', color: '' }])
+    expect(legendEntries({ legend: { placement: 'top' } }, palette).entries).toEqual([])
+    expect(legendEntries(undefined, palette)).toEqual({ placement: 'none', entries: [] })
+    expect(legendEntries({}, palette)).toEqual({ placement: 'none', entries: [] })
   })
 })
 
@@ -34,8 +47,8 @@ describe('cartesian', () => {
     expect(option.series[1].itemStyle.color).toBe('#dd3333')
     expect(option.series[1].yAxisIndex).toBe(1)
     expect(option.series[1].smooth).toBe(false)
-    expect(option.dataZoom[1].bottom).toBe(32)
-    expect(option.grid.bottom).toBe(72)
+    expect(option.dataZoom[1].bottom).toBe(8)
+    expect(option.grid.bottom).toBe(40)
     expect(option.grid.outerBoundsMode).toBe('same')
     expect(option.tooltip.axisPointer.type).toBe('line')
   })
@@ -49,9 +62,20 @@ describe('cartesian', () => {
     expect(option.series[0].xAxisIndex).toBe(0)
     expect(option.series[1].xAxisIndex).toBe(1)
     expect(option.series[0].itemStyle.borderRadius).toEqual([0, 3, 3, 0])
-    expect(option.grid.top).toBe(36)
+    expect(option.grid.top).toBe(8)
     expect(option.tooltip.axisPointer.type).toBe('shadow')
     expect(option.dataZoom).toBeUndefined()
+  })
+
+  it('scrolls side bars by rows when there are more than fit', () => {
+    const categories = Array.from({ length: 20 }, (_, index) => `job ${index}`)
+    const option = cartesianOption(tokens, { categories, series: [{ name: 'Runs', data: categories.map(() => 1) }], kind: 'bar', horizontal: true, rows: 16, format, axisFormat: format }) as Loose
+    expect(option.dataZoom[0]).toMatchObject({ type: 'inside', yAxisIndex: 0, startValue: 0, endValue: 15 })
+    expect(option.dataZoom[1]).toMatchObject({ type: 'slider', yAxisIndex: 0, endValue: 15 })
+    expect(option.grid.right).toBe(28)
+    const fits = cartesianOption(tokens, { categories: categories.slice(0, 3), series: [{ name: 'Runs', data: [1, 2, 3] }], kind: 'bar', horizontal: true, rows: 16, format, axisFormat: format }) as Loose
+    expect(fits.dataZoom).toBeUndefined()
+    expect(fits.grid.right).toBe(8)
   })
 
   it('draws columns one axis high with rounded tops and wraps the palette', () => {
@@ -80,9 +104,9 @@ describe('pie', () => {
   it('draws a donut with the total in the middle', () => {
     const option = pieOption(tokens, { items, donut: true, center: '3', format }) as Loose
     expect(option.series[0].radius).toEqual(['62%', '82%'])
-    expect(option.series[0].center).toEqual(['50%', '45%'])
+    expect(option.series[0].center).toEqual(['50%', '50%'])
     expect(option.title.text).toBe('3')
-    expect(option.title).toMatchObject({ top: '45%', left: '50%', textAlign: 'center', textVerticalAlign: 'middle', padding: 0 })
+    expect(option.title).toMatchObject({ top: '50%', left: '50%', textAlign: 'center', textVerticalAlign: 'middle', padding: 0 })
     expect(option.series[0].data[0].itemStyle.color).toBe('#00aa55')
     expect(option.series[0].data[1].itemStyle).toBeUndefined()
   })
@@ -100,8 +124,8 @@ describe('pie', () => {
 
   it('keeps the total in the middle of the ring with the legend on top', () => {
     const option = pieOption(tokens, { items, donut: true, center: '3', legend: 'top', format }) as Loose
-    expect(option.series[0].center).toEqual(['50%', '55%'])
-    expect(option.title.top).toBe('55%')
+    expect(option.series[0].center).toEqual(['50%', '50%'])
+    expect(option.title.top).toBe('50%')
   })
 })
 
@@ -118,7 +142,7 @@ describe('other charts', () => {
 
   it('draws a radar', () => {
     const option = radarOption(tokens, { indicators: [{ name: 'a' }], series: [{ name: 'x', data: [1] }, { name: 'y', data: [2], tone: 'info' }], format }) as Loose
-    expect(option.radar.center).toEqual(['50%', '46%'])
+    expect(option.radar.center).toEqual(['50%', '50%'])
     expect(option.series[0].data[1].itemStyle.color).toBe('#3388ff')
     const single = radarOption(tokens, { indicators: [], series: [{ name: 'x', data: [] }], format }) as Loose
     expect(single.radar.center).toEqual(['50%', '50%'])
@@ -173,7 +197,7 @@ describe('other charts', () => {
     expect(option.series[0].data[0].itemStyle.color).toBe('#3388ff')
     expect(option.series[0].data[1].itemStyle).toBeUndefined()
     const legend = funnelOption(tokens, { items: [], legend: 'bottom', format }) as Loose
-    expect(legend.series[0].bottom).toBe(40)
+    expect(legend.series[0].bottom).toBe(8)
   })
 
   it('draws scatter and bubbles', () => {

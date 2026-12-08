@@ -6,6 +6,7 @@ export class FakeChart {
   readonly handlers: Record<string, (params: unknown) => void> = {}
   disposed = false
   resize = vi.fn()
+  dispatchAction = vi.fn()
 
   constructor(readonly element: HTMLElement, readonly theme: Record<string, unknown>, readonly init: Record<string, unknown>) {}
 
