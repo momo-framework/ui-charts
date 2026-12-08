@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-08
+
+### Added
+
+- `MLineChart baseline="data"` starts the value axis near the lowest value instead of zero, so a rate that moves by tenths around 360 is a line that moves, not a flat one at the top. Bars and the default keep the zero. Type `Baseline`.
+
+### Changed
+
+- Works with `@momo-framework/ui` 0.20: the peer range takes `^0.20.0` too.
+- The logo in the READMEs is the mark of Momo again, `png/mark/momo-mark-480.png` from `momo-framework/design-assets`.
+
+### Fixed
+
+- Storybook opens the stories on the colours of the preset again: Primary and Surface start on `default` and switch the colours of the components. `noir` and `neutral` stay in the sidebar, the toolbar and the docs pages of Storybook.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added

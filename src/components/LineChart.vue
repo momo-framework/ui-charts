@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { ValueFormat } from '../format.ts'
 import { cartesianOption } from '../options.ts'
-import type { ChartSeries, LegendPlacement } from '../options.ts'
+import type { Baseline, ChartSeries, LegendPlacement } from '../options.ts'
 import type { OptionOf } from '../use-chart.ts'
 import { useFormats } from '../use-formats.ts'
 import Chart from './Chart.vue'
@@ -15,6 +15,7 @@ const props = defineProps<{
   smooth?: boolean
   stacked?: boolean
   zoom?: boolean
+  baseline?: Baseline
   legend?: LegendPlacement
   format?: ValueFormat
   height?: string
@@ -34,6 +35,7 @@ const option: OptionOf = tokens => cartesianOption(tokens, {
   stacked: props.stacked,
   smooth: props.smooth,
   zoom: props.zoom,
+  baseline: props.baseline,
   legend: props.legend,
   format: formats.value.value,
   axisFormat: formats.axis.value,

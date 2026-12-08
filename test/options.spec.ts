@@ -25,6 +25,9 @@ describe('cartesian', () => {
     expect(option.yAxis[0].position).toBe('left')
     expect(option.yAxis[1].position).toBe('right')
     expect(option.yAxis[0].axisLabel.formatter(5)).toBe('v5')
+    expect(option.yAxis[0].scale).toBe(false)
+    const rates = cartesianOption(tokens, { categories: ['a', 'b'], series: [{ name: 'USD', data: [359.6, 360] }], kind: 'line', baseline: 'data', format, axisFormat: format }) as Loose
+    expect(rates.yAxis[0].scale).toBe(true)
     expect(option.xAxis.boundaryGap).toBe(true)
     expect(option.series[0].areaStyle.color.colorStops[0].color).toBe('#0088aa33')
     expect(option.series[0].smooth).toBe(0.3)

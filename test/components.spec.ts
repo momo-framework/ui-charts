@@ -281,6 +281,12 @@ describe('typed charts', () => {
     expect(plain.findComponent(Chart).props('kind')).toBe('line')
   })
 
+  it('starts the value axis at the data of a line chart that asks for it', async () => {
+    mount(LineChart, { props: { label: 'x', categories: ['a', 'b'], series: [{ name: 'USD', data: [359.6, 360] }], baseline: 'data' } })
+    await flushPromises()
+    expect((charts.at(-1)!.last.yAxis as { scale: boolean }[])[0]!.scale).toBe(true)
+  })
+
   it('draws sparkline bars on the bar engine', async () => {
     mount(Sparkline, { props: { label: 'x', data: [1, 2], kind: 'bar' } })
     await flushPromises()
