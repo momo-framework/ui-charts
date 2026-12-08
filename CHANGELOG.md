@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
+### Changed
+
+- The legend is no longer drawn by ECharts on the canvas: charts with a legend show a list of kit buttons above or below the plot. A button hides and shows its series (`aria-pressed`), hover and focus mark it on the chart; names longer than 16rem are cut with the full name in `title`; past 8 entries the rest are checkboxes in a «+N» menu. The scrolling legend of ECharts and its page arrows are gone, so are the gaps the grid kept for it. New part `plot` around the canvas, scope `chart-legend` with `item`, `swatch`, `more`.
+- `MBarChart horizontal` sets its own height from the categories: 1.75rem a row plus the axes and the legend, at least 16rem; past 16 rows the category axis scrolls with a thin slider and the wheel. A given `height` keeps the old behaviour.
+
 ## [0.5.1] - 2026-12-08
 
 ### Added
