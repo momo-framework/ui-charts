@@ -5,6 +5,7 @@ import type { Tone } from '../tokens.ts'
 import type { OptionOf } from '../use-chart.ts'
 import { useFormats } from '../use-formats.ts'
 import Chart from './Chart.vue'
+import type { TableSlot } from '../table.ts'
 
 const props = withDefaults(defineProps<{
   value: number
@@ -22,6 +23,8 @@ const props = withDefaults(defineProps<{
   height: '12rem',
 })
 
+defineSlots<{ table?: TableSlot }>()
+
 const formats = useFormats(props)
 const option: OptionOf = tokens => gaugeOption(tokens, {
   value: props.value,
@@ -34,5 +37,7 @@ const option: OptionOf = tokens => gaugeOption(tokens, {
 </script>
 
 <template>
-  <Chart kind="gauge" :option :label :height :loading />
+  <Chart kind="gauge" :option :label :height :loading>
+    <template v-if="$slots.table" #table="data"><slot name="table" v-bind="data" /></template>
+  </Chart>
 </template>

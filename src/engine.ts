@@ -26,9 +26,11 @@ const KINDS = {
 
 export type ChartKind = keyof typeof KINDS
 
-const loading = new Map<ChartKind | 'core', Promise<unknown>>()
+export type ChartRenderer = 'svg' | 'canvas'
 
-function once<T>(key: ChartKind | 'core', load: () => Promise<T>): Promise<T> {
+const loading = new Map<ChartKind | 'core' | 'canvas', Promise<unknown>>()
+
+function once<T>(key: ChartKind | 'core' | 'canvas', load: () => Promise<T>): Promise<T> {
   let pending = loading.get(key) as Promise<T> | undefined
   if (!pending) {
     pending = load().catch((error: unknown) => {
@@ -40,8 +42,18 @@ function once<T>(key: ChartKind | 'core', load: () => Promise<T>): Promise<T> {
   return pending
 }
 
-export async function loadEngine(kind: ChartKind = 'all'): Promise<Engine> {
-  const [core, part] = await Promise.all([once('core', () => import('./core.ts')), once(kind, KINDS[kind])])
-  core.use(part.modules as Parameters<typeof core.use>[0])
+const loadCore = () => once('core', () => import('./core.ts'))
+
+async function register(load: () => Promise<Modules>): Promise<void> {
+  const [core, { modules }] = await Promise.all([loadCore(), load()])
+  core.use(modules as Parameters<typeof core.use>[0])
+}
+
+export async function loadEngine(kind: ChartKind = 'all', renderer: ChartRenderer = 'svg'): Promise<Engine> {
+  const [core] = await Promise.all([
+    loadCore(),
+    once(kind, () => register(KINDS[kind])),
+    renderer === 'canvas' ? once('canvas', () => register(() => import('./kinds/canvas.ts'))) : undefined,
+  ])
   return core
 }

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ScatterChart } from '../src/index.ts'
 import { patients } from './data.ts'
-import { docs } from './kit.ts'
+import { docs, note } from './kit.ts'
 
 const meta: Meta<typeof ScatterChart> = {
   title: 'Charts/ScatterChart',
@@ -30,4 +30,11 @@ export const Empty: Story = {
 
 export const Loading: Story = {
   args: { loading: true },
+}
+
+export const Dense: Story = {
+  args: {
+    series: [{ name: 'Requests', data: Array.from({ length: 5000 }, (_, index) => [index, Math.round(200 + 80 * Math.sin(index / 300) + (index * 7919) % 97)] as [number, number]) }],
+  },
+  parameters: note('5,000 points are drawn on a canvas, the chart switches to it by itself past 2,000.'),
 }

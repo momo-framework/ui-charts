@@ -5,6 +5,6 @@ import { buildSkill } from '@momo-framework/ui/skills'
 describe('the skill of the package', () => {
   it('builds with a note for every component and a page for every function it names', () => {
     const skill = buildSkill(join(import.meta.dirname, '..'), { log: () => {} })
-    expect(skill).toMatchObject({ name: 'momo-charts', components: ['BarChart', 'CalendarChart', 'CandlestickChart', 'Chart', 'ChartCard', 'FunnelChart', 'GaugeChart', 'HeatmapChart', 'LineChart', 'PieChart', 'RadarChart', 'SankeyChart', 'ScatterChart', 'Sparkline', 'StatTrend', 'TreemapChart'], functions: ['chartTheme', 'loadEngine', 'readTokens', 'seriesPalette', 'toEngineColor', 'useChart'] })
+    expect(skill).toMatchObject({ name: 'momo-charts', components: ['BarChart', 'CalendarChart', 'CandlestickChart', 'Chart', 'ChartCard', 'FunnelChart', 'GaugeChart', 'HeatmapChart', 'LineChart', 'PieChart', 'RadarChart', 'SankeyChart', 'ScatterChart', 'Sparkline', 'StatTrend', 'TreemapChart'], functions: ['chartTheme', 'loadEngine', 'readTokens', 'seriesPalette', 'tableOf', 'toEngineColor', 'useChart'] })
   }, 60_000)
 })

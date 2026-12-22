@@ -1,17 +1,18 @@
 import { useConfig } from '@momo-framework/ui'
 import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
-import type { WatchHandle } from 'vue'
 import type { Ref, ShallowRef } from 'vue'
 import { loadEngine } from './engine.ts'
-import type { ChartInstance, ChartKind } from './engine.ts'
+import type { ChartInstance, ChartKind, ChartRenderer, Engine } from './engine.ts'
 import { chartTheme } from './theme.ts'
+import { onThemeChange } from './theme-watch.ts'
 import { readTokens } from './tokens.ts'
 import type { ChartTokens } from './tokens.ts'
 
 export type ChartOption = Record<string, unknown>
 
 export interface ChartSetup {
-  kind?: ChartKind
+  kind?: ChartKind | (() => ChartKind | undefined)
+  renderer?: ChartRenderer | (() => ChartRenderer | undefined)
   click?: (params: unknown) => void
 }
 
@@ -20,29 +21,8 @@ export interface UseChart {
   tokens: ShallowRef<ChartTokens | undefined>
   drawn: ShallowRef<ChartOption | undefined>
   failed: ShallowRef<unknown>
-}
-
-const THEME_ATTRIBUTES = ['class', 'style', 'data-theme', 'data-preset', 'data-density']
-const watchers = new Set<() => void>()
-let observer: MutationObserver | undefined
-
-function onThemeChange(refresh: () => void): () => void {
-  watchers.add(refresh)
-  if (!observer) {
-    observer = new MutationObserver(() => watchers.forEach(run => run()))
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: THEME_ATTRIBUTES })
-    observer.observe(document.head, { childList: true, subtree: true, characterData: true })
-  }
-  const scheme = matchMedia('(prefers-color-scheme: dark)')
-  scheme.addEventListener('change', refresh)
-  return () => {
-    scheme.removeEventListener('change', refresh)
-    watchers.delete(refresh)
-    if (!watchers.size) {
-      observer?.disconnect()
-      observer = undefined
-    }
-  }
+  hidden: ShallowRef<ReadonlySet<string>>
+  retry: () => Promise<void>
 }
 
 export type OptionOf = (tokens: ChartTokens) => ChartOption | undefined
@@ -51,64 +31,138 @@ function stillOption(option: ChartOption): ChartOption {
   return { ...option, animation: false }
 }
 
+const valueOf = <T>(value: T | (() => T)): T => (typeof value === 'function' ? (value as () => T)() : value)
+
+function withHidden(option: ChartOption, hidden: ReadonlySet<string>): ChartOption {
+  if (hidden.size === 0 || !option.legend) {
+    return option
+  }
+  const selected = Object.fromEntries([...hidden].map(name => [name, false]))
+  return { ...option, legend: [option.legend].flat().map(legend => ({ ...legend as object, selected })) }
+}
+
 export function useChart(host: Ref<HTMLElement | undefined>, optionOf: OptionOf, setup: ChartSetup = {}): UseChart {
   const config = useConfig()
   const chart = shallowRef<ChartInstance>()
   const tokens = shallowRef<ChartTokens>()
   const failed = shallowRef<unknown>()
   const drawn = shallowRef<ChartOption>()
-  let resize: ResizeObserver | undefined
-  let stopTheme: (() => void) | undefined
-  let stopDraw: WatchHandle | undefined
-  let alive = true
+  const hidden = shallowRef<ReadonlySet<string>>(new Set())
+  const wanted = () => ({ kind: valueOf(setup.kind), renderer: valueOf(setup.renderer) ?? 'svg' })
+  let stops: (() => void)[] = []
+  let stopDraw: (() => void) | undefined
+  let loaded: ReturnType<typeof wanted> | undefined
+  let attempt = 0
   let frame = 0
 
-  onMounted(async () => {
-    try {
-      const engine = await loadEngine(setup.kind)
-      if (!alive || !host.value) {
-        return
+  function fail(error: unknown): void {
+    failed.value = error
+    console.error('[momo-charts] the chart did not load:', error)
+  }
+
+  function close(): void {
+    cancelAnimationFrame(frame)
+    stopDraw?.()
+    stops.forEach(stop => stop())
+    stops = []
+    chart.value?.dispose()
+    chart.value = undefined
+  }
+
+  function repaint(element: HTMLElement, instance: ChartInstance): void {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      const next = readTokens(element)
+      if (JSON.stringify(next) !== JSON.stringify(tokens.value)) {
+        instance.setTheme(chartTheme(next))
+        tokens.value = next
       }
-      const element = host.value
-      const firstTokens = readTokens(element)
-      const instance = engine.init(element, chartTheme(firstTokens), { renderer: 'svg' })
-      chart.value = instance
-      tokens.value = firstTokens
-      if (setup.click) {
-        instance.on('click', setup.click)
-      }
-      stopDraw = watch(() => optionOf(tokens.value as ChartTokens), (next) => {
-        if (next) {
-          drawn.value = next
-          const still = config.motion === false || matchMedia('(prefers-reduced-motion: reduce)').matches
-          instance.setOption(still ? stillOption(next) : next, { notMerge: true, lazyUpdate: true })
-        }
-      }, { immediate: true })
-      resize = new ResizeObserver(() => instance.resize())
-      resize.observe(element)
-      stopTheme = onThemeChange(() => {
-        cancelAnimationFrame(frame)
-        frame = requestAnimationFrame(() => {
-          tokens.value = readTokens(element)
-          instance.setTheme(chartTheme(tokens.value))
-        })
+    })
+  }
+
+  function open(engine: Engine, element: HTMLElement, renderer: ChartRenderer): void {
+    close()
+    tokens.value = readTokens(element)
+    const instance = engine.init(element, chartTheme(tokens.value), { renderer })
+    chart.value = instance
+    if (setup.click) {
+      instance.on('click', setup.click)
+    }
+    for (const event of ['legendselectchanged', 'legendselectall', 'legendinverseselect']) {
+      instance.on(event, (params: unknown) => {
+        const { selected } = params as { selected: Record<string, boolean> }
+        hidden.value = new Set(Object.keys(selected).filter(name => !selected[name]))
       })
     }
-    catch (error) {
-      failed.value = error
-      console.error('[momo-charts] the chart did not load:', error)
+    const resize = new ResizeObserver(() => instance.resize())
+    resize.observe(element)
+    stops = [() => resize.disconnect(), onThemeChange(element, () => repaint(element, instance))]
+  }
+
+  function read(): { option?: ChartOption, error?: unknown } {
+    try {
+      return { option: optionOf(tokens.value as ChartTokens) }
     }
+    catch (error) {
+      return { error }
+    }
+  }
+
+  function draw({ option, error }: ReturnType<typeof read>): void {
+    const { kind, renderer } = wanted()
+    if (loaded?.kind !== kind || loaded?.renderer !== renderer) {
+      return
+    }
+    try {
+      if (error) {
+        throw error
+      }
+      if (option) {
+        const still = config.motion === false || matchMedia('(prefers-reduced-motion: reduce)').matches
+        chart.value?.setOption(withHidden(still ? stillOption(option) : option, hidden.value), { notMerge: true })
+      }
+      else {
+        chart.value?.clear()
+      }
+      drawn.value = option
+      failed.value = undefined
+    }
+    catch (caught) {
+      fail(caught)
+    }
+  }
+
+  async function start(): Promise<void> {
+    const current = ++attempt
+    const next = wanted()
+    try {
+      const engine = await loadEngine(next.kind, next.renderer)
+      if (current !== attempt || !host.value) {
+        return
+      }
+      if (!chart.value || loaded?.renderer !== next.renderer) {
+        open(engine, host.value, next.renderer)
+      }
+      loaded = next
+      stopDraw?.()
+      stopDraw = watch(read, draw, { immediate: true })
+    }
+    catch (error) {
+      if (current === attempt) {
+        fail(error)
+      }
+    }
+  }
+
+  onMounted(() => {
+    void start()
+    watch(() => Object.values(wanted()).join(), start)
   })
 
   onBeforeUnmount(() => {
-    alive = false
-    cancelAnimationFrame(frame)
-    resize?.disconnect()
-    stopTheme?.()
-    stopDraw?.()
-    chart.value?.dispose()
-    chart.value = undefined
+    attempt += 1
+    close()
   })
 
-  return { chart, tokens, drawn, failed }
+  return { chart, tokens, drawn, failed, hidden, retry: start }
 }

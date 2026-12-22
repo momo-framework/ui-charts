@@ -30,5 +30,5 @@ const option: OptionOf = tokens => sparklineOption(tokens, {
 </script>
 
 <template>
-  <Chart :kind="kind === 'bar' ? 'bar' : 'line'" :option :label :height :pt="{ root: { 'data-sparkline': '' } }" />
+  <Chart :table="false" :kind="kind === 'bar' ? 'bar' : 'line'" :option :label :height :pt="{ root: { 'data-sparkline': '' } }" />
 </template>

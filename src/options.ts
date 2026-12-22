@@ -354,8 +354,7 @@ export interface ScatterInput {
 
 export function scatterOption(tokens: ChartTokens, input: ScatterInput): ChartOption {
   const legend = legendOf(input.series.length, input.legend)
-  const sizes = input.series.flatMap(series => series.data.map(point => point[2] ?? 0))
-  const largest = Math.max(1, ...sizes)
+  const largest = input.series.flatMap(series => series.data).reduce((most, point) => Math.max(most, point[2] ?? 0), 1)
   return {
     legend,
     grid: gridOf(false),

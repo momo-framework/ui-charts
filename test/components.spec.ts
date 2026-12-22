@@ -8,8 +8,10 @@ import { media, resizeCallbacks, schemeListeners } from './setup.ts'
 
 const load = vi.hoisted(() => ({ next: undefined as undefined | (() => Promise<unknown>) }))
 
+const asked: unknown[][] = []
+
 vi.mock('../src/engine.ts', () => ({
-  loadEngine: () => (load.next ? load.next() : Promise.resolve(engine)),
+  loadEngine: (...args: unknown[]) => (asked.push(args), load.next ? load.next() : Promise.resolve(engine)),
 }))
 
 const useConfigOutside = () => {
@@ -23,10 +25,17 @@ const useConfigOutside = () => {
 
 const moving = () => ({ provide: { [CONFIG as symbol]: { ...useConfigOutside(), motion: {} } } })
 
+const paints = () => {
+  const sheet = document.createElement('style')
+  sheet.textContent = '[data-theme="dark"] * { --m-surface-base: #101010 } [data-density="compact"] * { --m-surface-base: #202020 }'
+  document.body.append(sheet)
+}
+
 const wait = () => new Promise(resolve => setTimeout(resolve, 5))
 
 beforeEach(() => {
   charts.length = 0
+  asked.length = 0
   load.next = undefined
 })
 
@@ -82,11 +91,84 @@ describe('MChart', () => {
     expect(charts.map(chart => chart.last)).toEqual([{ a: 1 }, { a: 1, animation: false }, { a: 1, animation: false }])
   })
 
-  it('skips a missing option', async () => {
+  it('clears the picture and the legend without an option and draws again once there is one', async () => {
+    const option = { legend: { placement: 'bottom' }, series: [{ name: 'a' }, { name: 'b' }] }
+    const wrapper = mount(Chart, { props: { option, label: 'x' }, global: moving() })
+    await flushPromises()
+    expect(wrapper.find('.m-chart-legend').exists()).toBe(true)
+    await wrapper.setProps({ option: () => undefined })
+    await nextTick()
+    expect(charts[0]!.cleared).toBe(1)
+    expect(wrapper.attributes('data-state')).toBe('empty')
+    expect(wrapper.find('.m-chart-legend').exists()).toBe(false)
+    await wrapper.setProps({ option: { ...option } })
+    await nextTick()
+    expect(charts).toHaveLength(1)
+    expect(charts[0]!.last).toEqual(option)
+    expect(wrapper.find('.m-chart-legend').exists()).toBe(true)
+  })
+
+  it('loads another kind before it draws it and drops a kind it no longer needs', async () => {
+    const wrapper = mount(Chart, { props: { option: { a: 'line' }, label: 'x', kind: 'line' }, global: moving() })
+    await flushPromises()
+    const waiting: ((value: unknown) => void)[] = []
+    load.next = () => new Promise(resolve => waiting.push(resolve))
+    await wrapper.setProps({ kind: 'pie', option: { a: 'pie' } })
+    await wrapper.setProps({ kind: 'bar', option: { a: 'bar' } })
+    expect(asked.map(([kind]) => kind)).toEqual(['line', 'pie', 'bar'])
+    waiting[1]!(engine)
+    await flushPromises()
+    waiting[0]!(engine)
+    await flushPromises()
+    expect(charts).toHaveLength(1)
+    expect(charts[0]!.options).toEqual([{ a: 'line' }, { a: 'bar' }])
+  })
+
+  it('starts over for another renderer', async () => {
+    const wrapper = mount(Chart, { props: { option: { a: 1 }, label: 'x' } })
+    await flushPromises()
+    await wrapper.setProps({ renderer: 'canvas' })
+    await flushPromises()
+    expect(charts.map(({ init, disposed }) => [init.renderer, disposed])).toEqual([['svg', true], ['canvas', false]])
+  })
+
+  it('says that a later draw failed, tries again on a press and recovers with a good option', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const wrapper = mount(Chart, { props: { option: { a: 1 }, label: 'x' }, global: moving() })
     await flushPromises()
-    await wrapper.setProps({ option: () => undefined as unknown as Record<string, unknown> })
-    expect(charts[0]!.options).toEqual([{ a: 1 }])
+    charts[0]!.broken = new Error('bad option')
+    await wrapper.setProps({ option: { a: 2 } })
+    await nextTick()
+    expect(wrapper.attributes('data-state')).toBe('failed')
+    charts[0]!.broken = undefined
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+    expect(wrapper.attributes('data-state')).toBe('ready')
+    expect(charts[0]!.last).toEqual({ a: 2 })
+    await wrapper.setProps({ option: () => {
+      throw new Error('no data')
+    } })
+    await nextTick()
+    expect(wrapper.attributes('data-state')).toBe('failed')
+    await wrapper.setProps({ option: { a: 3 } })
+    await nextTick()
+    expect(wrapper.attributes('data-state')).toBe('ready')
+    expect(charts).toHaveLength(1)
+    logged.mockRestore()
+  })
+
+  it('lets go of a load that failed after another took its place', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const failing: ((error: Error) => void)[] = []
+    load.next = () => new Promise((_, reject) => failing.push(reject))
+    const wrapper = mount(Chart, { props: { option: {}, label: 'x', kind: 'line' } })
+    load.next = undefined
+    await wrapper.setProps({ kind: 'pie' })
+    failing[0]!(new Error('offline'))
+    await flushPromises()
+    expect(wrapper.attributes('data-state')).toBe('ready')
+    expect(logged).not.toHaveBeenCalled()
+    logged.mockRestore()
   })
 
   it('starts nothing when the host never rendered', async () => {
@@ -99,26 +181,52 @@ describe('MChart', () => {
     expect(charts).toHaveLength(0)
   })
 
-  it('follows a change of the theme and of the system scheme once per frame', async () => {
-    const wrapper = mount(Chart, { props: { option: {}, label: 'x' } })
+  it('follows a change of the theme, and paints nothing when the colours stay', async () => {
+    paints()
+    const wrapper = mount(Chart, { props: { option: {}, label: 'x' }, attachTo: document.body })
     await flushPromises()
     document.documentElement.setAttribute('data-theme', 'dark')
     await vi.waitFor(() => expect(charts[0]!.themes).toHaveLength(1))
+    document.title = 'Another page'
     schemeListeners.at(-1)!()
+    await wait()
+    expect(charts[0]!.themes).toHaveLength(1)
+    const sheet = document.createElement('style')
+    sheet.textContent = '* { --m-surface-base: #303030 !important }'
+    document.head.append(sheet)
     await vi.waitFor(() => expect(charts[0]!.themes).toHaveLength(2))
+    ;(sheet.firstChild as Text).data = '* { --m-surface-base: #404040 !important }'
+    await vi.waitFor(() => expect(charts[0]!.themes).toHaveLength(3))
+    sheet.remove()
     wrapper.unmount()
     expect(charts[0]!.disposed).toBe(true)
     expect(schemeListeners).toHaveLength(0)
   })
 
   it('keeps one observer of the theme for many charts', async () => {
-    const first = mount(Chart, { props: { option: {}, label: 'a' } })
-    const second = mount(Chart, { props: { option: {}, label: 'b' } })
+    paints()
+    const first = mount(Chart, { props: { option: {}, label: 'a' }, attachTo: document.body })
+    const second = mount(Chart, { props: { option: {}, label: 'b' }, attachTo: document.body })
     await flushPromises()
     first.unmount()
-    document.documentElement.setAttribute('data-theme', 'light')
+    document.documentElement.setAttribute('data-theme', 'dark')
     await vi.waitFor(() => expect(charts[1]!.themes).toHaveLength(1))
     second.unmount()
+  })
+
+  it('repaints only the charts of the scope whose theme changed', async () => {
+    paints()
+    const density = ref<string>()
+    mount(defineComponent(() => () => h('div', { 'data-momo-theme': 'outer' }, [
+      h('style', 'i {}'),
+      h('div', { 'data-momo-theme': 'inner', 'data-density': density.value }, [h(Chart, { option: {}, label: 'a' })]),
+      h(Chart, { option: {}, label: 'b' }),
+    ])), { attachTo: document.body })
+    await flushPromises()
+    density.value = 'compact'
+    await vi.waitFor(() => expect(charts[0]!.themes).toHaveLength(1))
+    await wait()
+    expect(charts[1]!.themes).toHaveLength(0)
   })
 
   it('does not paint a theme after the chart is gone', async () => {
@@ -228,6 +336,45 @@ describe('MChart', () => {
   })
 })
 
+describe('a chart as a table', () => {
+  const rows = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.m-chart-table tr').map(row => row.findAll('th, td').map(cell => cell.text()))
+
+  it('reads the same values, selects without a pointer and keeps the focus on an update', async () => {
+    const props = { label: 'Calls', categories: ['Mon', 'Tue'], series: [{ name: 'In', data: [1200, null] }, { name: 'Out', data: [3, 4] }] }
+    const wrapper = mount(LineChart, { props, attachTo: document.body })
+    await flushPromises()
+    const toggle = () => wrapper.findAll('button').find(button => button.text().startsWith('Show as'))!
+    toggle().element.focus()
+    await toggle().trigger('click')
+    expect(document.activeElement).toBe(toggle().element)
+    expect(toggle().text()).toBe('Show as a chart')
+    expect(rows(wrapper)).toEqual([['Name', 'In', 'Out'], ['Mon', '1,200', '3'], ['Tue', '', '4']])
+    expect(wrapper.find('.m-chart-legend').exists()).toBe(false)
+    const cell = wrapper.findAll<HTMLButtonElement>('[data-part="cell"]').at(-1)!
+    cell.element.focus()
+    await cell.trigger('click')
+    expect(wrapper.emitted('select')).toEqual([[{ seriesIndex: 1, seriesName: 'Out', seriesType: 'line', dataIndex: 1, name: 'Tue', value: 4 }]])
+    await wrapper.setProps({ series: [{ name: 'In', data: [1, 2] }, { name: 'Out', data: [3, 9] }] })
+    await nextTick()
+    expect(document.activeElement).toBe(cell.element)
+    expect(cell.text()).toBe('9')
+    await toggle().trigger('click')
+    expect(wrapper.find('.m-chart-table').exists()).toBe(false)
+  })
+
+  it('hands the data to a slot, shows the first 500 rows and stays away from a sparkline', async () => {
+    const own = mount(PieChart, { props: { label: 'x', items: [{ name: 'a', value: 2 }], view: 'table' } as never, slots: { table: (data: { rows: { name: string }[] }) => h('ul', data.rows.map(row => h('li', row.name))) } })
+    const long = mount(LineChart, { props: { label: 'x', categories: Array.from({ length: 600 }, (_, index) => index), series: [{ name: '', data: Array.from({ length: 600 }, () => 1) }], view: 'table' } as never })
+    const spark = mount(Sparkline, { props: { label: 'x', data: [1, 2] } })
+    await flushPromises()
+    expect(own.find('li').text()).toBe('a')
+    expect(long.findAll('tbody tr')).toHaveLength(500)
+    expect(long.text()).toContain('The first 500 rows of 600')
+    expect(long.find('thead').text()).toContain('Value')
+    expect(spark.find('button').exists()).toBe(false)
+  })
+})
+
 describe('typed charts', () => {
   const series = [{ name: 'Calls', data: [1, null] }]
 
@@ -285,6 +432,15 @@ describe('typed charts', () => {
     mount(LineChart, { props: { label: 'x', categories: ['a', 'b'], series: [{ name: 'USD', data: [359.6, 360] }], baseline: 'data' } })
     await flushPromises()
     expect((charts.at(-1)!.last.yAxis as { scale: boolean }[])[0]!.scale).toBe(true)
+  })
+
+  it('draws a dense scatter on a canvas unless told otherwise', async () => {
+    const data = Array.from({ length: 2001 }, (_, index) => [index, index] as [number, number])
+    mount(ScatterChart, { props: { label: 'x', series: [{ name: 'a', data }] } })
+    mount(ScatterChart, { props: { label: 'x', series: [{ name: 'a', data }], renderer: 'svg' } })
+    mount(ScatterChart, { props: { label: 'x', series: [{ name: 'a', data: data.slice(1) }] } })
+    await flushPromises()
+    expect(charts.map(({ init }) => init.renderer)).toEqual(['canvas', 'svg', 'svg'])
   })
 
   it('draws sparkline bars on the bar engine', async () => {
@@ -386,7 +542,12 @@ describe('MChart legend', () => {
     expect(chart.dispatchAction).toHaveBeenCalledWith({ type: 'legendToggleSelect', name: 's0' })
     expect(items[0]!.attributes('aria-pressed')).toBe('false')
     expect(wrapper.find('[data-part="item"][data-hidden]').exists()).toBe(true)
-    await items[0]!.trigger('click')
+    await wrapper.setProps({ categories: ['b'] })
+    await nextTick()
+    expect(chart.last.legend).toEqual([{ show: false, placement: 'bottom', selected: { s0: false } }])
+    expect(items[0]!.attributes('aria-pressed')).toBe('false')
+    chart.handlers.legendselectall!({ selected: { s0: true, s1: true } })
+    await nextTick()
     expect(items[0]!.attributes('aria-pressed')).toBe('true')
     await items[1]!.trigger('pointerenter')
     expect(chart.dispatchAction).toHaveBeenCalledWith({ type: 'highlight', seriesName: 's1' })
@@ -394,7 +555,7 @@ describe('MChart legend', () => {
     expect(chart.dispatchAction).toHaveBeenCalledWith({ type: 'downplay', seriesName: 's1' })
     await items[1]!.trigger('focus')
     await items[1]!.trigger('blur')
-    expect(chart.dispatchAction).toHaveBeenCalledTimes(6)
+    expect(chart.dispatchAction).toHaveBeenCalledTimes(5)
     wrapper.unmount()
   })
 

@@ -107,3 +107,8 @@ export const Select: Story = {
       </div>`,
   }),
 }
+
+export const AsTable: Story = {
+  args: { view: 'table' } as Story['args'],
+  parameters: note('The same data as a table: `v-model:view` or the button that appears on keyboard focus.'),
+}

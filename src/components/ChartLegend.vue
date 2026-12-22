@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Button, Menu, usePart } from '@momo-framework/ui'
 import type { MenuItem, PassThrough } from '@momo-framework/ui'
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import type { ChartInstance } from '../engine.ts'
 import type { LegendEntry } from '../options.ts'
 import { useChartText } from '../messages.ts'
@@ -10,6 +10,7 @@ const props = defineProps<{
   entries: LegendEntry[]
   chart: ChartInstance | undefined
   byItem: boolean
+  hidden: ReadonlySet<string>
   shown?: number
   pt?: PassThrough<'root' | 'item' | 'swatch' | 'more'>
   unstyled?: boolean
@@ -17,22 +18,12 @@ const props = defineProps<{
 
 const part = usePart('chart-legend', props)
 const text = useChartText()
-const hidden = ref(new Set<string>())
-
-watch(() => props.entries.map(entry => entry.name).join('\u0000'), () => {
-  hidden.value = new Set()
-})
 
 const limit = computed(() => props.shown ?? 8)
 const visible = computed(() => props.entries.slice(0, limit.value))
 const rest = computed(() => props.entries.slice(limit.value))
 
 function toggle(name: string) {
-  const next = new Set(hidden.value)
-  if (!next.delete(name)) {
-    next.add(name)
-  }
-  hidden.value = next
   props.chart?.dispatchAction({ type: 'legendToggleSelect', name })
 }
 
@@ -43,7 +34,7 @@ function mark(name: string, on: boolean) {
 const more = computed<MenuItem[]>(() => rest.value.map(entry => ({
   label: entry.name,
   kind: 'checkbox',
-  checked: !hidden.value.has(entry.name),
+  checked: !props.hidden.has(entry.name),
   onSelect: () => toggle(entry.name),
 })))
 </script>

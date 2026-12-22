@@ -6,6 +6,7 @@ import type { Baseline, ChartSeries, LegendPlacement } from '../options.ts'
 import type { OptionOf } from '../use-chart.ts'
 import { useFormats } from '../use-formats.ts'
 import Chart from './Chart.vue'
+import type { TableSlot } from '../table.ts'
 
 const props = defineProps<{
   categories: (string | number)[]
@@ -25,6 +26,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [params: unknown] }>()
 
+defineSlots<{ table?: TableSlot }>()
+
 const formats = useFormats(props)
 const engine = computed(() => (props.series.some(series => series.kind === 'bar') ? 'bar' : 'line'))
 const empty = computed(() => !props.series.some(series => series.data.some(value => value !== null)))
@@ -43,5 +46,7 @@ const option: OptionOf = tokens => cartesianOption(tokens, {
 </script>
 
 <template>
-  <Chart :kind="engine" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)" />
+  <Chart :kind="engine" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)">
+    <template v-if="$slots.table" #table="data"><slot name="table" v-bind="data" /></template>
+  </Chart>
 </template>
