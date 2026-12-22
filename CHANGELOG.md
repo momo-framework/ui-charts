@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
 ### Added
 
 - Every chart but `Sparkline` can be read as a table: a button that appears on keyboard focus, `v-model:view` for a control of your own, the slot `table`. A value is a button that emits `select`, and the focus stays on it when the data change. `tableOf(option, format)` gives the same table in code.
@@ -14,11 +16,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The Nuxt module needs `@momo-framework/nuxt` 0.12 and shares its base with the other packages of the kit. `@nuxt/kit` is no longer installed with the package, so an app on plain Vue gets no Nuxt.
+- Works with `@momo-framework/ui` 0.21 and 0.22.
 - `kind` can change on a drawn chart. The new kind is loaded first, the old picture stays until then.
 - A chart without an option shows the empty state.
 
 ### Fixed
 
+- `styles: false` of the Nuxt module leaves out the CSS of the package, and `styles: true` keeps it with `unstyled: true` of the kit. The option used to do nothing.
 - An option that turned into `undefined` left the old picture and legend on the screen.
 - An option that breaks a later draw, or a function that throws, puts the chart into the failed state instead of an unhandled error; the next good option brings it back.
 - A series hidden in the legend stays hidden after an update of the data or of the theme, and `aria-pressed` follows `dispatchAction` of the app.

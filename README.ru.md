@@ -31,7 +31,7 @@
 pnpm add @momo-framework/charts
 ```
 
-Нужны `@momo-framework/ui` 0.15 или новее и Vue 3.5.
+Нужны `@momo-framework/ui` 0.21 или 0.22 и Vue 3.5.
 
 ```ts
 import MomoCharts from '@momo-framework/charts'

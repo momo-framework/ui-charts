@@ -1,54 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { components } from '../src/index.ts'
-import { chartNames } from '../src/names.ts'
+import { catalog } from '../src/catalog.ts'
 
-const kit = vi.hoisted(() => ({
-  addComponent: vi.fn(),
-  addImports: vi.fn(),
-  defineNuxtModule: vi.fn((definition: unknown) => definition),
-}))
-vi.mock('@nuxt/kit', () => kit)
+vi.mock('@momo-framework/nuxt/extension', () => ({ defineExtension: (definition: unknown) => definition }))
 
-const { chartsSetup, default: module } = await import('../src/nuxt.ts')
-
-function nuxtWith(momoUI?: Record<string, unknown>) {
-  return { options: { alias: {} as Record<string, string>, css: [] as string[], build: { transpile: [] as (string | RegExp)[] }, ...(momoUI ? { momoUI } : {}) } }
-}
+const { default: extension } = await import('../src/nuxt.ts')
 
 describe('the Nuxt module of the charts', () => {
-  beforeEach(() => {
-    kit.addComponent.mockClear()
-    kit.addImports.mockClear()
+  it('names every component of the package', () => {
+    expect(catalog.map(entry => entry.name).sort()).toEqual(Object.keys(components).sort())
   })
 
-  it('names every chart of the package', () => {
-    expect([...chartNames].sort()).toEqual(Object.keys(components).sort())
-  })
-
-  it('registers the charts with the prefix of the kit, the styles and useChart', () => {
-    const nuxt = nuxtWith()
-    chartsSetup('/pkg/dist', nuxt)
-    expect(kit.addComponent).toHaveBeenCalledTimes(chartNames.length)
-    expect(kit.addComponent).toHaveBeenCalledWith({ name: 'MBarChart', export: 'BarChart', filePath: '/pkg/dist/index.js' })
-    expect(kit.addImports).toHaveBeenCalledWith({ name: 'useChart', from: '/pkg/dist/index.js' })
-    expect(nuxt.options.css).toEqual(['/pkg/dist/styles.css'])
-    expect(nuxt.options.alias['@momo-framework/charts']).toBe('/pkg')
-    expect(nuxt.options.build.transpile).toEqual(['@momo-framework/charts', '/pkg'])
-  })
-
-  it('follows the prefix and the unstyled kit of momo-nuxt', () => {
-    const nuxt = nuxtWith({ prefix: 'Ui', unstyled: true })
-    chartsSetup('/pkg/dist', nuxt)
-    expect(kit.addComponent).toHaveBeenCalledWith({ name: 'UiLineChart', export: 'LineChart', filePath: '/pkg/dist/index.js' })
-    expect(nuxt.options.css).toEqual([])
-  })
-
-  it('is a module of its own that needs momo-nuxt', () => {
-    const definition = module as unknown as { meta: { name: string }, moduleDependencies: Record<string, unknown>, setup: (options: unknown, nuxt: unknown) => void }
-    expect(definition.meta.name).toBe('@momo-framework/charts')
-    expect(Object.keys(definition.moduleDependencies)).toEqual(['@momo-framework/nuxt'])
-    const nuxt = nuxtWith()
-    definition.setup({}, nuxt)
-    expect(nuxt.options.css[0]).toMatch(/styles\.css$/)
+  it('gives its name, its key and its components to the base of the modules', () => {
+    expect(extension).toMatchObject({ name: '@momo-framework/charts', configKey: 'momoCharts', components: catalog.map(entry => entry.name), imports: ['useChart'] })
+    expect((extension as unknown as { from: string }).from).toMatch(/\/src\/nuxt\.ts$/)
   })
 })
