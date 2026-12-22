@@ -16,6 +16,17 @@ import Sparkline from './components/Sparkline.vue'
 import StatTrend from './components/StatTrend.vue'
 import TreemapChart from './components/TreemapChart.vue'
 
+declare module '@momo-framework/ui' {
+  interface PartNames {
+    'chart': 'root' | 'plot' | 'canvas' | 'overlay' | 'toggle' | 'table'
+    'chart-card': 'root' | 'summary' | 'value' | 'delta' | 'chart'
+    'chart-delta': 'root'
+    'chart-legend': 'root' | 'item' | 'swatch' | 'more'
+    'chart-table': 'root' | 'grid' | 'cell' | 'rest'
+    'stat-trend': 'root' | 'header' | 'label' | 'value' | 'hint' | 'trend'
+  }
+}
+
 export const components = {
   BarChart,
   CalendarChart,
@@ -58,8 +69,10 @@ export { readTokens } from './tokens.ts'
 export type { ChartTokens, Tone } from './tokens.ts'
 export { seriesPalette, toEngineColor } from './colors.ts'
 export { loadEngine } from './engine.ts'
-export type { ChartInstance, ChartKind } from './engine.ts'
+export type { ChartInstance, ChartKind, ChartRenderer } from './engine.ts'
 export { useChart } from './use-chart.ts'
 export type { ChartOption, ChartSetup, OptionOf, UseChart } from './use-chart.ts'
+export { tableOf } from './table.ts'
+export type { ChartCell, ChartRow, ChartTable } from './table.ts'
 export type { ValueFormat } from './format.ts'
 export type { Baseline, ChartItem, ChartSeries, LegendPlacement, TreeNode } from './options.ts'

@@ -12,6 +12,18 @@
   .m-chart-legend [data-scope='chart-legend'][data-part='swatch'] { display: inline-block; flex: none; inline-size: 0.625rem; block-size: 0.625rem; border-radius: var(--m-radius-full, 999px); }
   .m-chart > [data-part='overlay'] { position: absolute; inset: 0; display: grid; place-items: center; }
   .m-chart > [data-part='overlay'] > .m-skeleton { inline-size: 100%; block-size: 100%; }
+  .m-chart > [data-part='toggle'] { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 1; }
+  .m-chart[data-view='chart'] > [data-part='toggle']:not(:focus-visible) { clip-path: inset(50%); inline-size: 1px; min-inline-size: 0; block-size: 1px; min-block-size: 0; padding: 0; overflow: hidden; }
+  .m-chart[data-view='table'] > [data-part='plot'] > [data-part='canvas'] { visibility: hidden; }
+  .m-chart > [data-part='table'] { position: absolute; inset: 0; inset-block-start: 2.5rem; }
+  .m-chart-table { block-size: 100%; overflow: auto; font-size: var(--m-font-size-sm); }
+  .m-chart-table > [data-part='grid'] { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .m-chart-table > [data-part='grid'] :is(th, td) { padding: var(--m-space-xxs) var(--m-space-sm); border-block-end: 1px solid var(--m-border-subtle); text-align: end; font-weight: var(--m-font-weight-regular, 400); }
+  .m-chart-table > [data-part='grid'] th:first-child { text-align: start; }
+  .m-chart-table > [data-part='grid'] thead th { position: sticky; inset-block-start: 0; background: var(--m-surface-base); color: var(--m-text-muted); }
+  .m-chart-table [data-scope='chart-table'][data-part='cell'] { padding: 0; border: 0; border-radius: var(--m-radius-sm); background: none; color: inherit; font: inherit; cursor: pointer; }
+  .m-chart-table [data-scope='chart-table'][data-part='cell']:hover { text-decoration: underline; }
+  .m-chart-table > [data-part='rest'] { margin: 0; padding: var(--m-space-xs) var(--m-space-sm); color: var(--m-text-muted); }
   .m-chart[data-sparkline] > [data-part='overlay'] { display: none; }
   .m-chart[data-sparkline] > [data-part='plot'] > [data-part='canvas'] { visibility: visible; }
 

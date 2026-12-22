@@ -5,6 +5,7 @@ import { candlestickOption } from '../options.ts'
 import type { OptionOf } from '../use-chart.ts'
 import { useFormats } from '../use-formats.ts'
 import Chart from './Chart.vue'
+import type { TableSlot } from '../table.ts'
 
 const props = defineProps<{
   categories: string[]
@@ -19,6 +20,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [params: unknown] }>()
 
+defineSlots<{ table?: TableSlot }>()
+
 const formats = useFormats(props)
 const empty = computed(() => !props.values.length)
 const option: OptionOf = tokens => candlestickOption(tokens, {
@@ -31,5 +34,7 @@ const option: OptionOf = tokens => candlestickOption(tokens, {
 </script>
 
 <template>
-  <Chart kind="candlestick" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)" />
+  <Chart kind="candlestick" :option :label :height :loading :empty :empty-text="emptyText" @select="emit('select', $event)">
+    <template v-if="$slots.table" #table="data"><slot name="table" v-bind="data" /></template>
+  </Chart>
 </template>

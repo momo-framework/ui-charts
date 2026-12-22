@@ -6,6 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
+### Added
+
+- Every chart but `Sparkline` can be read as a table: a button that appears on keyboard focus, `v-model:view` for a control of your own, the slot `table`. A value is a button that emits `select`, and the focus stays on it when the data change. `tableOf(option, format)` gives the same table in code.
+- `renderer` of `Chart`, `ScatterChart` and `useChart`. `ScatterChart` draws more than 2,000 points on a canvas: 10,000 points take 18 ms instead of 140 ms. The canvas is a chunk of its own, 4.5 KB gzip, that other charts do not load.
+- "Try again" on a chart that failed, `retry()` and `hidden` of `useChart`.
+
+### Changed
+
+- The Nuxt module needs `@momo-framework/nuxt` 0.12 and shares its base with the other packages of the kit. `@nuxt/kit` is no longer installed with the package, so an app on plain Vue gets no Nuxt.
+- Works with `@momo-framework/ui` 0.21 and 0.22.
+- `kind` can change on a drawn chart. The new kind is loaded first, the old picture stays until then.
+- A chart without an option shows the empty state.
+- The package no longer holds source maps, so the archive is 50 KB instead of 80 KB. The sources are in the repository under the tag of the release.
+
+### Fixed
+
+- The button of the legend with the rest of the series is named "More series: +2", so a voice command with the text on the screen reaches it.
+- `styles: false` of the Nuxt module leaves out the CSS of the package, and `styles: true` keeps it with `unstyled: true` of the kit. The option used to do nothing.
+- An option that turned into `undefined` left the old picture and legend on the screen.
+- An option that breaks a later draw, or a function that throws, puts the chart into the failed state instead of an unhandled error; the next good option brings it back.
+- A series hidden in the legend stays hidden after an update of the data or of the theme, and `aria-pressed` follows `dispatchAction` of the app.
+- A chart follows the theme of the nearest `ThemeScope`. A change of the page title or of another scope no longer repaints charts.
+- A kind is registered in ECharts once, not for every chart on the page.
+
 ## [0.6.0] - 2026-12-08
 
 ### Changed

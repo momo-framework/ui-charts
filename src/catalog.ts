@@ -1,0 +1,18 @@
+export const catalog = [
+  { name: 'BarChart', entry: './components/BarChart', group: 'data', public: true },
+  { name: 'CalendarChart', entry: './components/CalendarChart', group: 'data', public: true },
+  { name: 'CandlestickChart', entry: './components/CandlestickChart', group: 'data', public: true },
+  { name: 'Chart', entry: './components/Chart', group: 'data', public: true },
+  { name: 'ChartCard', entry: './components/ChartCard', group: 'data', public: true },
+  { name: 'FunnelChart', entry: './components/FunnelChart', group: 'data', public: true },
+  { name: 'GaugeChart', entry: './components/GaugeChart', group: 'data', public: true },
+  { name: 'HeatmapChart', entry: './components/HeatmapChart', group: 'data', public: true },
+  { name: 'LineChart', entry: './components/LineChart', group: 'data', public: true },
+  { name: 'PieChart', entry: './components/PieChart', group: 'data', public: true },
+  { name: 'RadarChart', entry: './components/RadarChart', group: 'data', public: true },
+  { name: 'SankeyChart', entry: './components/SankeyChart', group: 'data', public: true },
+  { name: 'ScatterChart', entry: './components/ScatterChart', group: 'data', public: true },
+  { name: 'Sparkline', entry: './components/Sparkline', group: 'data', public: true },
+  { name: 'StatTrend', entry: './components/StatTrend', group: 'data', public: true },
+  { name: 'TreemapChart', entry: './components/TreemapChart', group: 'data', public: true },
+] as const

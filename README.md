@@ -33,7 +33,7 @@
 pnpm add @momo-framework/charts
 ```
 
-The package needs `@momo-framework/ui` 0.15 or later and Vue 3.5.
+The package needs `@momo-framework/ui` 0.21 or 0.22 and Vue 3.5.
 
 ```ts
 import MomoCharts from '@momo-framework/charts'

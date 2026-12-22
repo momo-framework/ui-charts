@@ -39,6 +39,18 @@ describe('engine', { timeout: 30_000 }, () => {
     expect(await loadEngine('all')).toBe(first)
   })
 
+  it('registers a kind once for 20 charts that start together, and the canvas only when asked', async () => {
+    vi.resetModules()
+    const core = await import('echarts/core')
+    const use = vi.spyOn(await import('../src/core.ts'), 'use')
+    const { loadEngine } = await import('../src/engine.ts')
+    await Promise.all(Array.from({ length: 20 }, () => loadEngine('line')))
+    expect(use).toHaveBeenCalledTimes(1)
+    const engine = await loadEngine('line', 'canvas')
+    expect(use).toHaveBeenCalledTimes(2)
+    expect(engine.init).not.toBe(core.init)
+  })
+
   it('tries again after a failed load', async () => {
     vi.resetModules()
     vi.doMock('../src/kinds/pie.ts', () => {
