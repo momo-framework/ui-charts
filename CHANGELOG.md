@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Works with `@momo-framework/ui` 0.21 and 0.22.
 - `kind` can change on a drawn chart. The new kind is loaded first, the old picture stays until then.
 - A chart without an option shows the empty state.
+- The package no longer holds source maps, so the archive is 50 KB instead of 80 KB. The sources are in the repository under the tag of the release.
 
 ### Fixed
 
