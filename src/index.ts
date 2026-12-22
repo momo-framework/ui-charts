@@ -16,6 +16,17 @@ import Sparkline from './components/Sparkline.vue'
 import StatTrend from './components/StatTrend.vue'
 import TreemapChart from './components/TreemapChart.vue'
 
+declare module '@momo-framework/ui' {
+  interface PartNames {
+    'chart': 'root' | 'plot' | 'canvas' | 'overlay' | 'toggle' | 'table'
+    'chart-card': 'root' | 'summary' | 'value' | 'delta' | 'chart'
+    'chart-delta': 'root'
+    'chart-legend': 'root' | 'item' | 'swatch' | 'more'
+    'chart-table': 'root' | 'grid' | 'cell' | 'rest'
+    'stat-trend': 'root' | 'header' | 'label' | 'value' | 'hint' | 'trend'
+  }
+}
+
 export const components = {
   BarChart,
   CalendarChart,

@@ -1,0 +1,10 @@
+{
+  "set": "@iconify-json/lucide",
+  "export": "CHART_ICON",
+  "icons": {
+    "empty": "chart-column",
+    "failed": "circle-alert",
+    "up": "trending-up",
+    "down": "trending-down"
+  }
+}
