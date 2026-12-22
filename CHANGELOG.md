@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The button of the legend with the rest of the series is named "More series: +2", so a voice command with the text on the screen reaches it.
 - `styles: false` of the Nuxt module leaves out the CSS of the package, and `styles: true` keeps it with `unstyled: true` of the kit. The option used to do nothing.
 - An option that turned into `undefined` left the old picture and legend on the screen.
 - An option that breaks a later draw, or a function that throws, puts the chart into the failed state instead of an unhandled error; the next good option brings it back.

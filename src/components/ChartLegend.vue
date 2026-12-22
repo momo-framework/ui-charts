@@ -62,7 +62,7 @@ const more = computed<MenuItem[]>(() => rest.value.map(entry => ({
     <li v-if="rest.length" v-bind="part('more')">
       <Menu :items="more" :label="text('more')" :unstyled>
         <template #trigger="{ props: trigger }">
-          <Button v-bind="trigger" variant="ghost" tone="neutral" size="sm" :aria-label="text('more')" :unstyled>+{{ rest.length }}</Button>
+          <Button v-bind="trigger" variant="ghost" tone="neutral" size="sm" :aria-label="`${text('more')}: +${rest.length}`" :unstyled>+{{ rest.length }}</Button>
         </template>
       </Menu>
     </li>
